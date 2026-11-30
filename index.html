@@ -218,6 +218,10 @@ button.dangerbg{background:var(--pink);border-color:var(--pink);color:#fff}
 .it.asg select{min-height:38px;padding:6px 8px;font-size:14px}
 .pkhead{display:grid;grid-template-columns:minmax(0,1fr) 9em 44px;gap:8px;font-size:13px;color:var(--mute);font-weight:600;margin:0 0 6px}
 @media(max-width:700px){.it.asg{grid-template-columns:minmax(0,1fr)}.pkhead{grid-template-columns:minmax(0,1fr) 7em 40px}}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.who .card.hi{background:linear-gradient(135deg,#0f4fb8,#0a1e40);border-color:#1e7bff}
+.wn{color:var(--mute);font-weight:600;font-size:14px}.wt{font-size:28px;font-weight:700;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.wr{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:6px}.wr b{color:var(--ink);font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid2,.lotgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
@@ -347,8 +351,8 @@ window.CORREOS_PERMITIDOS = [];
 </main></section>
 
 <section id="v-dinero" hidden><main class="wrap">
-  <div class="tools"><h2>Dinero</h2><button type="button" id="editCuentas">Cuentas y socios</button><button class="pri" id="addMov">Nuevo movimiento</button></div>
-  <p class="note" style="margin-top:-8px">Dónde está cada peso: lo que entra por ventas, lo que sale en compras y gastos, aportes y retiros de socios, y pasar dinero entre cuentas.</p>
+  <div class="tools"><h2>Dinero</h2><button type="button" id="editCuentas">Nombres</button><button class="pri" id="addMov">Pasar dinero</button></div>
+  <p class="note" style="margin-top:-8px">Quién tiene el dinero de las ventas y si está en efectivo o en cuenta. Se llena solo con lo que pones al vender (y al pagar compras o gastos, si lo indicas).</p>
   <div id="dinBody"></div>
 </main></section>
 
@@ -361,7 +365,7 @@ window.CORREOS_PERMITIDOS = [];
 <section id="v-mas" hidden><main class="wrap">
   <div class="tools"><h2>Más</h2></div>
   <div class="mas">
-    <a href="#dinero"><b>💵 Dinero</b><span>Efectivo, banco y lo que puso cada socio</span></a>
+    <a href="#dinero"><b>💵 Dinero</b><span>Quién tiene el dinero y dónde</span></a>
     <a href="#clientes"><b>👥 Clientes</b><span>Contactos e historial de compras</span></a>
     <a href="#gastos"><b>🧾 Gastos</b><span>Gasolina, anuncios, refacciones…</span></a>
     <a href="#actividad"><b>🔔 Actividad</b><span>Quién cambió qué y cuándo</span></a>
@@ -433,9 +437,9 @@ const LS='cuentasElectro.v1';
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
-const LBL={nombre:'Nombre',categoria:'Categoría',costoCompra:'Costo',valorRef:'Precio esperado',precioVenta:'Precio de venta',fechaVenta:'Fecha de venta',estado:'Estado',reparacion:'Reparación',publicidad:'Publicidad',flete:'Flete',otros:'Otros gastos',comision:'Otros gastos del lote',costo:'Precio del lote',fecha:'Fecha',origen:'Proveedor',notas:'Notas',loteId:'Lote',productoId:'Producto',monto:'Monto',concepto:'Concepto',reparto:'Reparto',fechaCompra:'Fecha de compra',paqueteNombre:'Paquete',pagoDe:'Pagado con',cuentaCobro:'Cobrado en',pagoGastosDe:'Gastos pagados con',cuenta:'Cuenta',marca:'Marca',modelo:'Modelo',condicion:'Condición',detalles:'Características',telefono:'Teléfono',correo:'Correo',direccion:'Dirección'};
+const LBL={nombre:'Nombre',categoria:'Categoría',costoCompra:'Costo',valorRef:'Precio esperado',precioVenta:'Precio de venta',fechaVenta:'Fecha de venta',estado:'Estado',reparacion:'Reparación',publicidad:'Publicidad',flete:'Flete',otros:'Otros gastos',comision:'Otros gastos del lote',costo:'Precio del lote',fecha:'Fecha',origen:'Proveedor',notas:'Notas',loteId:'Lote',productoId:'Producto',monto:'Monto',concepto:'Concepto',reparto:'Reparto',fechaCompra:'Fecha de compra',paqueteNombre:'Paquete',cerro:'Cerró el trato',metodo:'Forma de pago',tiene:'Tiene el dinero',pagoQuien:'Pagó',pagoCon:'Pagó con',marca:'Marca',modelo:'Modelo',condicion:'Condición',detalles:'Características',telefono:'Teléfono',correo:'Correo',direccion:'Dirección'};
 const MONEYK=new Set(['costoCompra','valorRef','precioVenta','reparacion','publicidad','flete','otros','comision','costo','monto']);
-const fv=(k,v)=>{if(v===''||v==null)return '(vacío)';if(['pagoDe','cuentaCobro','pagoGastosDe','cuenta'].includes(k))return whereName(v);if(MONEYK.has(k))return m(num(v));if(k==='estado')return ESTADOS[v]||v;if(k==='loteId')return S.lotes[v]?.nombre||'(ninguno)';if(k==='productoId')return S.productos[v]?.nombre||'(ninguno)';if(k==='reparto')return REPARTO[v]||v;if(/^fecha/.test(k))return fdate(v);return String(v)};
+const fv=(k,v)=>{if(v===''||v==null)return '(vacío)';if(MONEYK.has(k))return m(num(v));if(k==='estado')return ESTADOS[v]||v;if(k==='loteId')return S.lotes[v]?.nombre||'(ninguno)';if(k==='productoId')return S.productos[v]?.nombre||'(ninguno)';if(k==='reparto')return REPARTO[v]||v;if(/^fecha/.test(k))return fdate(v);return String(v)};
 function describe(col,id,a,b){
   const lot=o=>o&&S.lotes[o.loteId]?' ('+S.lotes[o.loteId].nombre+')':'';
   if(col==='productos'){const n=(b||a).nombre||'Producto';
@@ -449,7 +453,7 @@ function describe(col,id,a,b){
   if(col==='clientes'){if(!a)return {tipo:'nuevo',txt:'Nuevo cliente: '+(b.nombre||'')};if(!b)return {tipo:'eliminado',txt:'Eliminó al cliente: '+(a.nombre||'')}}
   if(col==='notas'){const f=x=>'#'+String(x.folio).padStart(4,'0');if(!a)return {tipo:'nuevo',txt:'Nota de venta '+f(b)+' para '+(b.cliente?.nombre||'público en general')+' por '+m(num(b.total))+(b.garantia?' (con garantía de '+durTxt(b.garantia.dias)+')':'')};if(!b)return {tipo:'eliminado',txt:'Eliminó la nota '+f(a)};if(b.garantia&&!a.garantia)return {tipo:'cambio',txt:'Agregó garantía de '+durTxt(b.garantia.dias)+' a la nota '+f(b)};if(!b.garantia&&a.garantia)return {tipo:'cambio',txt:'Quitó la garantía de la nota '+f(b)};return null}
   if(col==='config')return JSON.stringify(a)===JSON.stringify(b)?null:{tipo:'cambio',txt:id==='dinero'?'Actualizó las cuentas de dinero':'Actualizó los datos del negocio'};
-  if(col==='movs'){const v=b||a,t=(MOVT[v.tipo]||'Movimiento')+(v.socio&&['aporte','retiro'].includes(v.tipo)?' ('+v.socio+')':'')+' '+m(num(v.monto))+' · '+whereName(v.cuenta)+(v.tipo==='transferencia'?' → '+whereName(v.destino):'');if(!a)return {tipo:'cambio',txt:'Nuevo movimiento: '+t};if(!b)return {tipo:'eliminado',txt:'Eliminó el movimiento: '+t};return {tipo:'cambio',txt:'Cambió el movimiento: '+t}}
+  if(col==='movs'){const v=b||a,t=m(num(v.monto))+' de '+v.de+' ('+(v.deDonde||'efectivo')+') a '+v.a+' ('+(v.aDonde||'efectivo')+')';if(!a)return {tipo:'cambio',txt:'Pase de dinero: '+t};if(!b)return {tipo:'eliminado',txt:'Eliminó el pase de dinero: '+t};return {tipo:'cambio',txt:'Cambió el pase de dinero: '+t}}
   const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>LBL[k]&&String(a[k]??'')!==String(b[k]??''));
   if(!ks.length)return null;
   const who=col==='productos'?(b.nombre||'producto'):col==='lotes'?(b.nombre||'lote'):'gasto «'+(b.concepto||'')+'»';
@@ -707,7 +711,7 @@ function lotForm(id){const l=id?S.lotes[id]:{};openForm(id?'Editar lote':'Nuevo 
   {k:'nombre',l:'Nombre del lote',req:1,def:'Lote '+(Object.keys(S.lotes).length+1)},{k:'fecha',l:'Fecha de compra',t:'date',def:today()},
   {k:'origen',l:'Subasta o proveedor',full:1},{k:'costo',l:'Precio pagado por el lote',t:'money',h:'Lo que pagaste en la subasta por todo el lote.'},
   {k:'flete',l:'Transporte (flete)',t:'money'},{k:'comision',l:'Otros gastos',t:'money',h:'Comisión, reparaciones generales, etc.'},{k:'publicidad',l:'Publicidad del lote',t:'money',h:'Anuncios que cubren todo el lote.'},
-  {k:'pagoDe',l:'¿Con qué se pagó el lote?',t:'select',o:payOpts()},
+  {k:'pagoQuien',l:'¿Quién lo pagó?',t:'select',o:sOpts()},{k:'pagoCon',l:'¿Cómo?',t:'select',o:METODOS},
   {k:'reparto',l:'Cómo repartir el costo entre productos',t:'select',o:Object.entries(REPARTO),full:1,h:'Si escribes el costo de compra de un producto, se respeta; lo que falte del precio del lote se reparte entre los demás. Flete, comisión y publicidad se reparten según el costo de cada producto.'},
   {k:'notas',l:'Notas',t:'area',full:1}],l,async o=>{const nid=id||uid();await put('lotes',nid,o);if(!id){openLot=nid;location.hash='lotes';render()}},id&&(async()=>{for(const [pid,p] of Object.entries(S.productos))if(p.loteId===id)await write('productos',pid,null);openLot=null;await put('lotes',id,null)}))}
 function prodForm(id,loteId){const p=id?S.productos[id]:{loteId:loteId||'',estado:'inventario'};const cats=[...new Set(Object.values(S.productos).map(x=>x.categoria).filter(Boolean))];
@@ -720,12 +724,12 @@ function prodForm(id,loteId){const p=id?S.productos[id]:{loteId:loteId||'',estad
   {k:'valorRef',l:'Precio esperado de venta',t:'money',h:'Sirve para repartir el costo del lote.'},{k:'costoCompra',l:'Costo de compra',t:'money',h:'Si lo sabes. Vacío: se le asigna una parte del precio del lote.'},
   {k:'fechaCompra',l:'Fecha de compra (si es individual)',t:'date'},{k:'flete',l:'Flete de este producto',t:'money'},
   {k:'reparacion',l:'Reparación',t:'money'},{k:'publicidad',l:'Publicidad',t:'money'},{k:'otros',l:'Otros gastos',t:'money'},
-  {k:'estado',l:'Estado',t:'select',o:Object.entries(ESTADOS)},{k:'precioVenta',l:'Precio de venta',t:'money'},{k:'fechaVenta',l:'Fecha de venta',t:'date'},{k:'cuentaCobro',l:'¿Dónde se cobró la venta?',t:'select',o:getOpts()},{k:'pagoGastosDe',l:'Reparación, flete y otros de este producto se pagaron con',t:'select',o:payOpts()},
+  {k:'estado',l:'Estado',t:'select',o:Object.entries(ESTADOS)},{k:'precioVenta',l:'Precio de venta',t:'money'},{k:'fechaVenta',l:'Fecha de venta',t:'date'},{k:'cerro',l:'¿Quién cerró el trato?',t:'select',o:sOpts()},{k:'metodo',l:'¿Cómo pagó el cliente?',t:'select',o:METODOS},{k:'tiene',l:'¿Quién tiene el dinero?',t:'select',o:sOpts()},
   {k:'notas',l:'Notas',t:'area',full:1}],p,async o=>{if(num(o.precioVenta)>0&&o.estado!=='vendido'&&o.estado!=='quedamos'&&!id)o.estado='vendido';if((o.estado==='vendido'||o.estado==='quedamos')&&!o.fechaVenta)o.fechaVenta=today();await put('productos',id||uid(),o)},id&&(()=>put('productos',id,null)));
   if(id){const av=p.estado!=='vendido'&&p.estado!=='quedamos';frm.querySelector('.dtop').insertAdjacentHTML('afterend',`${num(p.nFotos)?`<div class="pthumbs" id="pTh"></div>`:''}<div class="xacts" style="margin:-4px 0 14px"><button type="button" data-fotos="${esc(id)}">📷 Fotos${num(p.nFotos)?' ('+num(p.nFotos)+')':''}</button><button type="button" data-share="${esc(id)}">📤 Compartir con cliente</button><button type="button" data-ad="${esc(id)}">📣 Anuncio Marketplace</button>${av?`<button type="button" class="pri" data-venta="${esc(id)}">🧾 Vender y hacer nota</button>`:p.notaId&&S.notas[p.notaId]?`<button type="button" data-nota="${esc(p.notaId)}">🧾 Ver nota de venta</button>`:''}</div>`);if(num(p.nFotos))getFotos(id).then(l=>{const el=$('#pTh');if(el)el.innerHTML=l.filter(f=>okImg(f.data)).map((f,i)=>`<button type="button" class="thumb" data-gi="${i}"><img src="${f.data}" alt=""></button>`).join('')}).catch(()=>{})}}
 function gastoForm(id,lid){const g=id?S.gastos[id]:{fecha:today(),categoria:lid?'flete':'publicidad',loteId:lid||''};openForm(id?'Editar gasto':'Nuevo gasto',[
   {k:'fecha',l:'Fecha',t:'date'},{k:'monto',l:'Monto',t:'money',req:1},{k:'concepto',l:'Concepto',req:1,full:1},
-  {k:'categoria',l:'Tipo',t:'select',o:Object.entries(CATS)},{k:'pagoDe',l:'¿Con qué se pagó?',t:'select',o:payOpts()},{k:'loteId',l:'Lote (opcional)',t:'select',o:[['','Ninguno: gasto general'],...Object.entries(S.lotes).map(([k,l])=>[k,l.nombre])]},
+  {k:'categoria',l:'Tipo',t:'select',o:Object.entries(CATS)},{k:'pagoQuien',l:'¿Quién lo pagó?',t:'select',o:sOpts()},{k:'pagoCon',l:'¿Cómo?',t:'select',o:METODOS},{k:'loteId',l:'Lote (opcional)',t:'select',o:[['','Ninguno: gasto general'],...Object.entries(S.lotes).map(([k,l])=>[k,l.nombre])]},
   {k:'productoId',l:'Producto (opcional)',t:'select',full:1,o:[['','Ninguno'],...Object.entries(S.productos).map(([k,p])=>[k,p.nombre+(S.lotes[p.loteId]?' · '+S.lotes[p.loteId].nombre:'')])]}],g,o=>{if(o.productoId)o.loteId='';return put('gastos',id||uid(),o)},id&&(()=>put('gastos',id,null)))}
 
 document.addEventListener('click',e=>{const gl=e.target.closest('[data-gal]');if(gl){e.preventDefault();openGal(gl.dataset.gal,0);return}if(e.target.id==='togSheet'){sheet=!sheet;return render()}const sb=e.target.closest('[data-est]');if(sb){setEstado(sb.dataset.sid,sb.dataset.est);return}const bk=e.target.closest('[data-bulk]');if(bk)return bulkForm(bk.dataset.bulk);const af=e.target.closest('[data-actf]');if(af){actF=af.dataset.actf;return render()}const ag=e.target.closest('[data-addg]');if(ag)return gastoForm(null,ag.dataset.addg);const le=e.target.closest('[data-lot-edit]');if(le)return lotForm(le.dataset.lotEdit);const t=e.target.closest('[data-lot],[data-open],[data-prod],[data-gas],[data-addp]');if(!t)return;
@@ -878,7 +882,8 @@ function notaForm(preId){
    <label id="lNom">Nombre del cliente<input id="nNom" autocomplete="off"></label><label id="lTel">Teléfono / WhatsApp<input id="nTel" inputmode="tel"></label><label id="lMail" class="full">Correo (para mandarle nota o garantía)<input id="nMail" type="email"></label>
    <label>Fecha<input type="date" id="nFecha" value="${today()}"></label>
    <label>Forma de pago<select id="nPago">${PAGOS.map(p=>`<option>${p}</option>`).join('')}</select></label>
-   <label class="full">¿Dónde entró el dinero?<select id="nCta">${getOpts().map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></label>
+   <label>¿Quién cerró el trato?<select id="nCerro">${sOpts().map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></label>
+   <label>¿Quién tiene el dinero?<select id="nTiene">${sOpts().map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></label>
   </div>
   <h4 class="h4">Productos vendidos</h4>
   ${disp.length>6?'<input id="nQ" placeholder="Buscar producto disponible" style="margin-bottom:8px">':''}
@@ -889,6 +894,7 @@ function notaForm(preId){
   <div id="nGbox" hidden><div class="fields"><label>Duración<select id="nGd">${DUR.map(([k,t])=>`<option value="${k}" ${k==='90'?'selected':''}>${t}</option>`).join('')}</select></label><label class="full">Condiciones de la garantía<textarea id="nGc" style="min-height:110px">${esc(NEG().garantia||GAR_DEF)}</textarea></label></div></div>
   <label class="note" style="display:grid;gap:4px;margin-top:10px">Notas (opcional)<textarea id="nNotas"></textarea></label>
   <div class="acts"><span class="sp"></span><button type="button" id="fCancel">Cancelar</button><button class="pri">Guardar nota</button></div>`;
+  $('#nCerro').onchange=()=>{if(!$('#nTiene').dataset.t)$('#nTiene').value=$('#nCerro').value};$('#nTiene').onchange=()=>$('#nTiene').dataset.t=1;
   const sel=$('#nCli'),newF=()=>{const nw=sel.value==='';['#lNom','#lTel','#lMail'].forEach(x=>$(x).hidden=!nw)};sel.onchange=newF;newF();
   const tot=()=>{let t=num($('#nXm').value);frm.querySelectorAll('#nList input[type=checkbox]:checked').forEach(c=>t+=num(frm.querySelector(`[data-pp="${c.value}"]`).value));$('#nTot').textContent=m(t,1);return t};
   frm.oninput=e=>{if(e.target.id==='nQ'){const q=e.target.value.toLowerCase();frm.querySelectorAll('.pk').forEach(l=>l.hidden=q&&!l.dataset.n.includes(q))}if(e.target.classList.contains('pp')){const c=e.target.closest('.pk').querySelector('input[type=checkbox]');if(e.target.value)c.checked=true}tot()};
@@ -903,9 +909,9 @@ function notaForm(preId){
     else if(sel.value!=='-'){cid=sel.value;const c=S.clientes[cid]||{};cli={nombre:c.nombre||'',telefono:c.telefono||'',correo:c.correo||''}}
     const fecha=$('#nFecha').value||today(),folio=Math.max(0,...Object.values(S.notas).map(n=>num(n.folio)))+1;
     const g=$('#nG').checked?{dias:$('#nGd').value,condiciones:$('#nGc').value.trim(),hasta:addDays(fecha,$('#nGd').value)}:null;
-    const id=uid(),nota={folio,fecha,clienteId:cid,cliente:cli,items:picks,pago:$('#nPago').value,cuenta:$('#nCta').value,total:picks.reduce((a,i)=>a+i.precio,0),garantia:g,notas:$('#nNotas').value.trim(),t:Date.now(),u:me||''};
+    const id=uid(),nota={folio,fecha,clienteId:cid,cliente:cli,items:picks,pago:$('#nPago').value,cerro:$('#nCerro').value,tiene:$('#nTiene').value||$('#nCerro').value,total:picks.reduce((a,i)=>a+i.precio,0),garantia:g,notas:$('#nNotas').value.trim(),t:Date.now(),u:me||''};
     dlg.close();await write('notas',id,nota);
-    for(const it of picks)if(it.productoId&&S.productos[it.productoId])await write('productos',it.productoId,{...S.productos[it.productoId],estado:'vendido',precioVenta:it.precio,cuentaCobro:nota.cuenta||'',fechaVenta:fecha,clienteId:cid,notaId:id});
+    for(const it of picks)if(it.productoId&&S.productos[it.productoId])await write('productos',it.productoId,{...S.productos[it.productoId],estado:'vendido',precioVenta:it.precio,cerro:nota.cerro||'',tiene:nota.tiene||'',metodo:nota.pago==='Efectivo'?'Efectivo':'Transferencia',fechaVenta:fecha,clienteId:cid,notaId:id});
     render();toast('Nota #'+folio+' guardada');notaView(id)};
   dlg.showModal();
 }
@@ -1115,78 +1121,41 @@ function paqueteForm(lid){
 }
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pkg]');if(t)paqueteForm(t.dataset.pkg)});
 
-/* ----- dinero: cuentas, socios y movimientos ----- */
-const DIN=()=>{const d=S.config?.dinero||{};return {cuentas:Array.isArray(d.cuentas)&&d.cuentas.length?d.cuentas:[{id:'efectivo',nombre:'Efectivo',inicial:0},{id:'banco',nombre:'Banco',inicial:0}],socios:Array.isArray(d.socios)&&d.socios.length?d.socios:['Josué','Hazael']}};
-const whereName=w=>{if(!w)return 'Sin asignar';if(String(w).startsWith('socio:'))return String(w).slice(6)+' (de su bolsa)';return DIN().cuentas.find(c=>c.id===w)?.nombre||'Cuenta borrada'};
-const payOpts=()=>{const D=DIN();return [['','Sin asignar'],...D.cuentas.map(c=>[c.id,c.nombre]),...D.socios.map(s=>['socio:'+s,'Dinero personal de '+s])]};
-const getOpts=()=>{const D=DIN();return [['','Sin asignar'],...D.cuentas.map(c=>[c.id,c.nombre]),...D.socios.map(s=>['socio:'+s,'Lo recibió '+s+' (se lo quedó)'])]};
-const MOVT={aporte:'Aporte de socio',retiro:'Retiro de socio',transferencia:'Pasar dinero entre cuentas',ajuste:'Ajuste de saldo'};
+/* ----- dinero (simple): quién cerró, cómo pagaron y quién tiene el dinero ----- */
+const SOCIOS=()=>{const s=S.config?.dinero?.socios;return Array.isArray(s)&&s.length?s:['Josué','Hazael']};
+const sOpts=(none)=>[['',none||'—'],...SOCIOS().map(s=>[s,s])];
+const METODOS=[['Efectivo','Efectivo'],['Transferencia','Transferencia']];
+const dondeDe=metodo=>metodo==='Efectivo'||!metodo?'efectivo':'cuenta';
+const DLBL={efectivo:'efectivo',cuenta:'cuenta'};
 function money(){
-  const E=[];const add=(fecha,desc,monto,where,ref,kind)=>{if(!monto)return;E.push({fecha:fecha||'',desc,monto,where:where||'',ref,kind})};
-  for(const [id,l] of Object.entries(S.lotes)){const t=num(l.costo)+num(l.flete)+num(l.comision)+num(l.publicidad);add(l.fecha,'Compra '+(l.nombre||'lote'),-t,l.pagoDe,{col:'lotes',id,k:'pagoDe'},'pago')}
-  for(const [id,g] of Object.entries(S.gastos))add(g.fecha,'Gasto: '+(g.concepto||''),-num(g.monto),g.pagoDe,{col:'gastos',id,k:'pagoDe'},'pago');
-  for(const [id,p] of Object.entries(S.productos)){
-    if(p.estado==='vendido')add(p.fechaVenta,'Venta: '+(p.nombre||''),num(p.precioVenta),p.cuentaCobro,{col:'productos',id,k:'cuentaCobro'},'cobro');
-    const own=num(p.flete)+num(p.reparacion)+num(p.publicidad)+num(p.otros);add(p.fechaCompra||S.lotes[p.loteId]?.fecha,'Gastos de '+(p.nombre||'producto')+' (reparación, flete…)',-own,p.pagoGastosDe,{col:'productos',id,k:'pagoGastosDe'},'pago')}
-  for(const [id,n] of Object.entries(S.notas)){const x=(n.items||[]).filter(i=>i.extra).reduce((a,i)=>a+num(i.precio),0);add(n.fecha,'Cargo extra nota #'+String(n.folio).padStart(4,'0'),x,n.cuenta,{col:'notas',id,k:'cuenta'},'cobro')}
-  const D=DIN(),bal={},soc={};D.cuentas.forEach(c=>bal[c.id]=num(c.inicial));D.socios.forEach(s=>soc[s]={puso:0,saco:0});
-  const movs=Object.entries(S.movs).map(([id,v])=>({id,...v}));
-  movs.forEach(v=>{const a=num(v.monto);const nm=MOVT[v.tipo]||'Movimiento';
-    if(v.tipo==='aporte')E.push({fecha:v.fecha,desc:`Aporte de ${v.socio}${v.concepto?' · '+v.concepto:''}`,monto:a,where:v.cuenta,mov:v.id,kind:'mov'});
-    else if(v.tipo==='retiro')E.push({fecha:v.fecha,desc:`Retiro de ${v.socio}${v.concepto?' · '+v.concepto:''}`,monto:-a,where:v.cuenta,mov:v.id,kind:'mov'});
-    else if(v.tipo==='transferencia'){E.push({fecha:v.fecha,desc:`Pasó a ${whereName(v.destino)}${v.concepto?' · '+v.concepto:''}`,monto:-a,where:v.cuenta,mov:v.id,kind:'mov'});E.push({fecha:v.fecha,desc:`Llegó de ${whereName(v.cuenta)}${v.concepto?' · '+v.concepto:''}`,monto:a,where:v.destino,mov:v.id,kind:'mov'})}
-    else if(v.tipo==='ajuste')E.push({fecha:v.fecha,desc:`Ajuste${v.concepto?' · '+v.concepto:''}`,monto:num(v.monto),where:v.cuenta,mov:v.id,kind:'mov'});
-    if(v.tipo==='aporte'&&soc[v.socio])soc[v.socio].puso+=a;if(v.tipo==='retiro'&&soc[v.socio])soc[v.socio].saco+=a});
-  let sinIn=0,sinOut=0,sinN=0;
-  E.forEach(e=>{if(!e.where){if(e.mov)return;sinN++;e.monto>0?sinIn+=e.monto:sinOut-=e.monto;return}
-    if(String(e.where).startsWith('socio:')){const s=String(e.where).slice(6);if(!soc[s])soc[s]={puso:0,saco:0};if(!e.mov){e.monto<0?soc[s].puso-=e.monto:soc[s].saco+=e.monto}}
-    else if(bal[e.where]!==undefined)bal[e.where]+=e.monto});
-  return {E:E.sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')),bal,soc,sinIn,sinOut,sinN,D};
+  const H={};SOCIOS().forEach(s=>H[s]={efectivo:0,cuenta:0});const hz=s=>H[s]??={efectivo:0,cuenta:0};
+  const E=[],tr={};let sinV=0,sinVm=0;
+  for(const [id,p] of Object.entries(S.productos)){if(p.estado!=='vendido')continue;const v=num(p.precioVenta);
+    if(p.cerro){(tr[p.cerro]??={n:0,v:0});tr[p.cerro].n++;tr[p.cerro].v+=v}
+    if(p.tiene){hz(p.tiene)[dondeDe(p.metodo)]+=v;E.push({fecha:p.fechaVenta,desc:'Venta: '+(p.nombre||''),monto:v,quien:p.tiene,donde:dondeDe(p.metodo),open:'p|'+id,extra:p.cerro?'cerró '+p.cerro:''})}
+    else{sinV++;sinVm+=v;E.push({fecha:p.fechaVenta,desc:'Venta: '+(p.nombre||''),monto:v,open:'p|'+id,sin:1})}}
+  for(const [id,n] of Object.entries(S.notas)){const x=(n.items||[]).filter(i=>i.extra).reduce((a,i)=>a+num(i.precio),0);if(x&&n.tiene){hz(n.tiene)[dondeDe(n.pago)]+=x;E.push({fecha:n.fecha,desc:'Cargo extra nota #'+String(n.folio).padStart(4,'0'),monto:x,quien:n.tiene,donde:dondeDe(n.pago),open:'n|'+id})}}
+  for(const [id,l] of Object.entries(S.lotes)){const t=num(l.costo)+num(l.flete)+num(l.comision)+num(l.publicidad);if(t&&l.pagoQuien){hz(l.pagoQuien)[dondeDe(l.pagoCon)]-=t;E.push({fecha:l.fecha,desc:'Compra '+(l.nombre||'lote'),monto:-t,quien:l.pagoQuien,donde:dondeDe(l.pagoCon),open:'l|'+id})}}
+  for(const [id,g] of Object.entries(S.gastos)){const t=num(g.monto);if(t&&g.pagoQuien){hz(g.pagoQuien)[dondeDe(g.pagoCon)]-=t;E.push({fecha:g.fecha,desc:'Gasto: '+(g.concepto||''),monto:-t,quien:g.pagoQuien,donde:dondeDe(g.pagoCon),open:'g|'+id})}}
+  for(const [id,v] of Object.entries(S.movs)){if(v.tipo!=='pase')continue;const a=num(v.monto);if(!a||!v.de||!v.a)continue;hz(v.de)[v.deDonde||'efectivo']-=a;hz(v.a)[v.aDonde||'efectivo']+=a;
+    E.push({fecha:v.fecha,desc:`${v.de} → ${v.a}${v.concepto?' · '+v.concepto:''}`,monto:a,quien:v.a,donde:v.aDonde||'efectivo',pase:1,open:'m|'+id,extra:`de ${DLBL[v.deDonde||'efectivo']} a ${DLBL[v.aDonde||'efectivo']}`})}
+  return {H,E:E.sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')),tr,sinV,sinVm};
 }
-let dinF='';
 function renderDinero(){
-  const M=money(),D=M.D,tot=Object.values(M.bal).reduce((a,b)=>a+b,0);
-  const ss=Object.entries(M.soc).map(([s,v])=>({s,...v,neto:v.puso-v.saco}));
-  let deuda='';if(ss.length===2){const d=(ss[0].neto-ss[1].neto)/2;deuda=Math.abs(d)<1?'Van parejos: los dos han puesto lo mismo.':`Para quedar parejos, <b>${esc(d>0?ss[1].s:ss[0].s)}</b> le debe a <b>${esc(d>0?ss[0].s:ss[1].s)}</b> <b>${esc(m(Math.abs(d)))}</b>.`}
-  const rows=M.E.filter(e=>e.where&&(!dinF||e.where===dinF)).slice(0,150);
-  $('#dinBody').innerHTML=`<div class="sum">${D.cuentas.map(c=>`<div class="click ${dinF===c.id?'hi':''}" data-dinf="${esc(c.id)}"><span>${esc(c.nombre)}</span><b class="${M.bal[c.id]<0?'neg':''}">${esc(m(M.bal[c.id]))}</b></div>`).join('')}<div class="hi"><span>Total en cuentas</span><b>${esc(m(tot))}</b></div>${M.sinN?`<div><span>Sin asignar (${M.sinN})</span><b style="font-size:15px">+${esc(m(M.sinIn))} / −${esc(m(M.sinOut))}</b></div>`:''}</div>
-  <div class="grid2" style="margin-bottom:16px"><div class="card"><div class="sec"><h3>Movimientos${dinF?' · '+esc(whereName(dinF)):''}</h3>${dinF?'<button type="button" data-dinf="">Ver todas</button>':''}</div>
-    ${rows.length?`<div class="exp">${rows.map(e=>`<div class="it ${e.mov?'click':''}" ${e.mov?`data-mov="${esc(e.mov)}"`:e.ref?`data-asg="${esc(e.ref.col+'|'+e.ref.id+'|'+e.ref.k)}"`:''}><span>${esc(e.desc)}<small>${esc(fdate(e.fecha))} · ${esc(whereName(e.where))}</small></span><b class="${e.monto<0?'neg':'pos'}">${e.monto<0?'−':'+'}${esc(m(Math.abs(e.monto),1))}</b></div>`).join('')}</div>`:'<p class="note">Aún no hay movimientos con cuenta. Al registrar compras, gastos y ventas elige con qué se pagó o dónde se cobró.</p>'}</div>
-   <div class="card"><h3>Socios</h3><p class="sub">Lo que cada quien ha puesto (de su bolsa o como aporte) y lo que ha sacado (retiros o ventas que se quedó).</p>
-    <div class="rows">${ss.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(x.s)}</b><br><small class="note">puso ${esc(m(x.puso))} · sacó ${esc(m(x.saco))}</small></span><b class="${x.neto>=0?'pos':'neg'}">${esc(m(x.neto))}</b></div>`).join('')}</div>
-    ${deuda?`<p style="margin:14px 0 0">${deuda}</p>`:''}</div></div>
-  ${M.sinN?`<div class="card"><h3>Por asignar</h3><p class="sub">Compras, gastos y ventas que todavía no dicen con qué se pagaron o dónde se cobró. Elige y se guarda solo.</p>
-    <div class="exp">${M.E.filter(e=>!e.where&&e.ref).slice(0,200).map(e=>`<div class="it asg"><span>${esc(e.desc)}<small>${esc(fdate(e.fecha))} · ${e.monto<0?'salió':'entró'} ${esc(m(Math.abs(e.monto),1))}</small></span><select data-asgsel="${esc(e.ref.col+'|'+e.ref.id+'|'+e.ref.k)}">${(e.monto<0?payOpts():getOpts()).map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></div>`).join('')}</div></div>`:''}`;
+  const M=money(),tot=Object.values(M.H).reduce((a,h)=>a+h.efectivo+h.cuenta,0);
+  $('#dinBody').innerHTML=`<div class="who">${Object.entries(M.H).map(([s,h])=>`<div class="card"><div class="wn">${esc(s)} tiene</div><div class="wt">${esc(m(h.efectivo+h.cuenta))}</div><div class="wr"><span>💵 Efectivo <b>${esc(m(h.efectivo))}</b></span><span>🏦 Cuenta <b>${esc(m(h.cuenta))}</b></span></div>${h.efectivo+h.cuenta<0?`<div class="note">En negativo: ha pagado más de lo que ha cobrado (puso de su dinero).</div>`:''}${M.tr[s]?`<div class="note">Cerró ${M.tr[s].n} ${M.tr[s].n===1?'venta':'ventas'} por ${esc(m(M.tr[s].v))}</div>`:''}</div>`).join('')}
+   <div class="card hi"><div class="wn">Total del negocio</div><div class="wt">${esc(m(tot))}</div><div class="wr"><span>💵 <b>${esc(m(Object.values(M.H).reduce((a,h)=>a+h.efectivo,0)))}</b></span><span>🏦 <b>${esc(m(Object.values(M.H).reduce((a,h)=>a+h.cuenta,0)))}</b></span></div></div></div>
+  ${M.sinV?`<p class="note">${M.sinV} ${M.sinV===1?'venta':'ventas'} (${esc(m(M.sinVm))}) no dicen quién tiene el dinero; no se cuentan arriba. Ábrelas abajo y llénalo.</p>`:''}
+  <div class="card"><h3>Movimientos</h3><div class="exp">${M.E.slice(0,150).map(e=>`<div class="it click" data-dopen="${esc(e.open)}"><span>${esc(e.desc)}<small>${esc(fdate(e.fecha))} · ${e.sin?'<span class="neg">falta quién tiene el dinero</span>':esc((e.pase?'':e.monto<0?'pagó ':'lo tiene ')+e.quien+(e.pase?' ('+e.extra+')':' en '+DLBL[e.donde])+(e.extra&&!e.pase?' · '+e.extra:''))}</small></span><b class="${e.pase?'':e.monto<0?'neg':'pos'}">${e.pase?'':e.monto<0?'−':'+'}${esc(m(Math.abs(e.monto),1))}</b></div>`).join('')||'<p class="note">Aún no hay ventas ni pagos con estos datos.</p>'}</div></div>`;
 }
-function cuentasForm(){const D=DIN();frm.oninput=frm.onchange=null;
-  const row=c=>`<div class="pkrow cr"><input class="cn" placeholder="Nombre (ej. BBVA, Mercado Pago)" value="${esc(c.nombre||'')}" data-id="${esc(c.id||'')}"><input class="ci" inputmode="decimal" placeholder="Saldo inicial" value="${c.inicial===''||c.inicial==null?'':esc(c.inicial)}"><button type="button" class="pkx" aria-label="Quitar">✕</button></div>`;
-  frm.innerHTML=`<div class="dtop"><h3>Cuentas y socios</h3><div class="dbtn"><button type="button" data-fclose>Cerrar</button><button class="pri">Guardar</button></div></div>
-  <p class="note" style="margin-top:0">Dónde tienen el dinero del negocio. El saldo inicial es lo que había hoy antes de empezar a registrar.</p>
-  <div class="pkhead"><span>Cuenta</span><span>Saldo inicial</span></div><div id="crRows">${D.cuentas.map(row).join('')}</div><button type="button" id="crAdd" style="margin-top:6px">+ Agregar cuenta</button>
-  <h4 class="h4">Socios</h4><div class="fields"><label>Socio 1<input id="so1" value="${esc(D.socios[0]||'')}"></label><label>Socio 2<input id="so2" value="${esc(D.socios[1]||'')}"></label></div>
-  <div class="acts"><span class="sp"></span><button type="button" id="fCancel">Cancelar</button><button class="pri">Guardar</button></div>`;
-  $('#crAdd').onclick=()=>$('#crRows').insertAdjacentHTML('beforeend',row({}));
-  $('#crRows').onclick=async e=>{const x=e.target.closest('.pkx');if(!x)return;const r=x.closest('.cr'),id=r.querySelector('.cn').dataset.id;if(id&&!await askConfirm('¿Quitar la cuenta «'+(r.querySelector('.cn').value||'')+'»? Lo que estaba asignado a ella quedará como «cuenta borrada».','Sí, quitar'))return;r.remove()};
-  $('#fCancel').onclick=frm.querySelector('[data-fclose]').onclick=()=>dlg.close();
-  frm.onsubmit=async e=>{e.preventDefault();const cuentas=[...frm.querySelectorAll('.cr')].map(r=>({id:r.querySelector('.cn').dataset.id||uid(),nombre:r.querySelector('.cn').value.trim(),inicial:num(r.querySelector('.ci').value)})).filter(c=>c.nombre);
-    if(!cuentas.length){toast('Agrega al menos una cuenta');return}const socios=[$('#so1').value.trim(),$('#so2').value.trim()].filter(Boolean);dlg.close();
-    await put('config','dinero',{cuentas,socios:socios.length?socios:['Socio 1']});toast('Cuentas guardadas')};
-  if(!dlg.open)dlg.showModal();
-}
-function movForm(id){const v=id?S.movs[id]:{fecha:today(),tipo:'aporte'};const D=DIN();
-  openForm(id?'Movimiento':'Nuevo movimiento',[
-   {k:'tipo',l:'Tipo',t:'select',o:Object.entries(MOVT),full:1},
-   {k:'fecha',l:'Fecha',t:'date'},{k:'monto',l:'Monto',t:'money',req:1,h:'En ajuste puedes poner negativo para restar.'},
-   {k:'socio',l:'Socio',t:'select',o:D.socios.map(s=>[s,s])},
-   {k:'cuenta',l:'Cuenta',t:'select',o:D.cuentas.map(c=>[c.id,c.nombre]),h:'Aporte: a qué cuenta entró. Retiro o transferencia: de qué cuenta salió.'},
-   {k:'destino',l:'Cuenta destino (transferencia)',t:'select',o:D.cuentas.map(c=>[c.id,c.nombre])},
-   {k:'concepto',l:'Nota',full:1}],v,o=>{if(o.tipo==='transferencia'&&o.cuenta===o.destino){toast('Elige dos cuentas distintas');return}if(o.tipo!=='ajuste')o.monto=Math.abs(num(o.monto));return put('movs',id||uid(),o)},id&&(()=>put('movs',id,null)));
-  const vis=()=>{const t=frm.elements.tipo.value;frm.elements.socio.closest('label').hidden=!['aporte','retiro'].includes(t);frm.elements.destino.closest('label').hidden=t!=='transferencia'};frm.elements.tipo.onchange=vis;vis();
-}
-$('#addMov').onclick=()=>movForm(null);$('#editCuentas').onclick=cuentasForm;
-document.addEventListener('click',e=>{const f=e.target.closest('[data-dinf]');if(f){dinF=f.dataset.dinf;return render()}const mv=e.target.closest('[data-mov]');if(mv)return movForm(mv.dataset.mov);
-  const a=e.target.closest('[data-asg]');if(a){const [col,id]=a.dataset.asg.split('|');if(col==='lotes')lotForm(id);else if(col==='gastos')gastoForm(id);else if(col==='productos')prodForm(id);else if(col==='notas')notaView(id)}});
-document.addEventListener('change',async e=>{const s=e.target.closest('[data-asgsel]');if(!s||!s.value)return;const [col,id,k]=s.dataset.asgsel.split('|');const o=S[col]?.[id];if(!o)return;await put(col,id,{...o,[k]:s.value});toast('Asignado a '+whereName(s.value))});
+function paseForm(id){const v=id?S.movs[id]:{fecha:today(),tipo:'pase',de:SOCIOS()[0],deDonde:'efectivo',a:SOCIOS()[0],aDonde:'cuenta'};
+  openForm(id?'Pase de dinero':'Pasar dinero',[{k:'monto',l:'Monto',t:'money',req:1},{k:'fecha',l:'Fecha',t:'date'},
+   {k:'de',l:'Lo entrega',t:'select',o:SOCIOS().map(s=>[s,s])},{k:'deDonde',l:'De',t:'select',o:[['efectivo','Efectivo'],['cuenta','Cuenta']]},
+   {k:'a',l:'Lo recibe',t:'select',o:SOCIOS().map(s=>[s,s])},{k:'aDonde',l:'A',t:'select',o:[['efectivo','Efectivo'],['cuenta','Cuenta']]},
+   {k:'concepto',l:'Nota (opcional)',full:1,h:'Ej. Hazael le dio el efectivo a Josué, o Josué depositó el efectivo en su cuenta.'}],v,o=>{o.tipo='pase';o.monto=Math.abs(num(o.monto));return put('movs',id||uid(),o)},id&&(()=>put('movs',id,null)))}
+function sociosForm(){const s=SOCIOS();openForm('Nombres de los socios',[{k:'a',l:'Socio 1',req:1},{k:'b',l:'Socio 2'}],{a:s[0]||'',b:s[1]||''},o=>put('config','dinero',{...(S.config?.dinero||{}),socios:[o.a,o.b].filter(Boolean)}))}
+$('#addMov').onclick=()=>paseForm(null);$('#editCuentas').onclick=sociosForm;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-dopen]');if(!t)return;const [k,id]=t.dataset.dopen.split('|');if(k==='p')prodForm(id);else if(k==='n')notaView(id);else if(k==='l')lotForm(id);else if(k==='g')gastoForm(id);else if(k==='m')paseForm(id)});
 
 /* ---------- arranque ---------- */
 const local=loadLocal();if(local)COLS.forEach(c=>S[c]=local[c]||{});
