@@ -130,6 +130,12 @@ summary{cursor:pointer;color:var(--sky);font-weight:600}
 .sec h3{margin:0 auto 0 0}
 .sec button{min-height:38px;font-size:14px}
 .sample{font-size:13px;color:var(--mute);margin:12px 0 0}
+.acts-list{display:grid}
+.act{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:14.5px}
+.act:last-child{border-bottom:0}
+.act .ai{width:32px;height:32px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:16px}
+.act small{color:var(--mute);font-size:12.5px}
+#v-actividad .seg{flex-wrap:wrap;border-radius:14px}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid2,.lotgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
@@ -202,7 +208,7 @@ window.CORREOS_PERMITIDOS = [
   <div class="wrap">
     <div class="top"><h1>Cuentas de lotes</h1><span class="sync" id="sync">Guardado en este navegador</span><button id="salir" hidden>Salir</button></div>
     <nav id="nav">
-      <a href="#panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Panel</span></a><a href="#lotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Lotes</span></a><a href="#productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14"/><path d="M9 5.5v1M9 12v3"/></svg><span>Productos</span></a><a href="#gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><span>Gastos</span></a><a href="#datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lg">Importar y respaldo</span><span class="sm">Datos</span></a>
+      <a href="#panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Panel</span></a><a href="#lotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Lotes</span></a><a href="#productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14"/><path d="M9 5.5v1M9 12v3"/></svg><span>Productos</span></a><a href="#gastos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><span>Gastos</span></a><a href="#actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Actividad</span></a><a href="#datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span class="lg">Importar y respaldo</span><span class="sm">Datos</span></a>
     </nav>
   </div>
 </header>
@@ -249,6 +255,12 @@ window.CORREOS_PERMITIDOS = [
   <div class="tools"><h2>Gastos</h2><button class="pri" id="addGasto">Nuevo gasto</button></div>
   <p class="note">Gastos que no pusiste dentro de un producto o lote: anuncios generales, gasolina, herramientas, refacciones. Si eliges un lote, se reparte entre sus productos; si eliges un producto, va solo a ese producto; si no eliges nada, es un gasto general que se resta de la ganancia del periodo.</p>
   <div class="scroll"><table class="stack" id="gasTbl"></table></div>
+</main></section>
+
+<section id="v-actividad" hidden><main class="wrap">
+  <div class="tools"><h2>Actividad</h2></div>
+  <p class="note" style="margin-top:-8px">Cada cambio que hacen tú o tu socio, con fecha, hora y quién lo hizo. Los avisos por correo salen de aquí.</p>
+  <div id="actBody"></div>
 </main></section>
 
 <section id="v-datos" hidden><main class="wrap">
@@ -304,7 +316,33 @@ const LS='cuentasElectro.v1';
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
+const LBL={nombre:'Nombre',categoria:'Categoría',costoCompra:'Costo',valorRef:'Precio esperado',precioVenta:'Precio de venta',fechaVenta:'Fecha de venta',estado:'Estado',reparacion:'Reparación',publicidad:'Publicidad',flete:'Flete',otros:'Otros gastos',comision:'Otros gastos del lote',costo:'Precio del lote',fecha:'Fecha',origen:'Proveedor',notas:'Notas',loteId:'Lote',productoId:'Producto',monto:'Monto',concepto:'Concepto',reparto:'Reparto',fechaCompra:'Fecha de compra'};
+const MONEYK=new Set(['costoCompra','valorRef','precioVenta','reparacion','publicidad','flete','otros','comision','costo','monto']);
+const fv=(k,v)=>{if(v===''||v==null)return '(vacío)';if(MONEYK.has(k))return m(num(v));if(k==='estado')return ESTADOS[v]||v;if(k==='loteId')return S.lotes[v]?.nombre||'(ninguno)';if(k==='productoId')return S.productos[v]?.nombre||'(ninguno)';if(k==='reparto')return REPARTO[v]||v;if(/^fecha/.test(k))return fdate(v);return String(v)};
+function describe(col,id,a,b){
+  const lot=o=>o&&S.lotes[o.loteId]?' ('+S.lotes[o.loteId].nombre+')':'';
+  if(col==='productos'){const n=(b||a).nombre||'Producto';
+    if(!a)return {tipo:'nuevo',txt:'Nuevo producto: '+n+lot(b)};
+    if(!b)return {tipo:'eliminado',txt:'Eliminó el producto: '+n+lot(a)};
+    if(b.estado==='vendido'&&a.estado!=='vendido')return {tipo:'venta',txt:'Vendió '+n+lot(b)+(num(b.precioVenta)?' en '+m(num(b.precioVenta)):'')};
+    if(b.estado==='quedamos'&&a.estado!=='quedamos')return {tipo:'cambio',txt:'Marcó '+n+' como «Nos lo quedamos»'};}
+  if(col==='gastos'){const g=b||a,d=(g.concepto||'Gasto')+' '+m(num(g.monto))+(S.lotes[g.loteId]?' ('+S.lotes[g.loteId].nombre+')':S.productos[g.productoId]?' ('+S.productos[g.productoId].nombre+')':' (general)');
+    if(!a)return {tipo:'gasto',txt:'Nuevo gasto: '+d};if(!b)return {tipo:'eliminado',txt:'Eliminó el gasto: '+d};}
+  if(col==='lotes'){const n=(b||a).nombre||'Lote';if(!a)return {tipo:'nuevo',txt:'Nuevo lote: '+n+(num(b.costo)?' por '+m(num(b.costo)):'')};if(!b)return {tipo:'eliminado',txt:'Eliminó el lote: '+n};}
+  const ks=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>LBL[k]&&String(a[k]??'')!==String(b[k]??''));
+  if(!ks.length)return null;
+  const who=col==='productos'?(b.nombre||'producto'):col==='lotes'?(b.nombre||'lote'):'gasto «'+(b.concepto||'')+'»';
+  return {tipo:col==='gastos'?'gasto':ks.some(k=>MONEYK.has(k))?'precio':'cambio',txt:'Cambió '+who+': '+ks.map(k=>LBL[k]+' '+fv(k,a[k])+' → '+fv(k,b[k])).join(', ')};
+}
+let me='',logQ=[],logT=null;
+function logAct(e){if(!db||!e)return;logQ.push(e);clearTimeout(logT);logT=setTimeout(flushLog,1200)}
+async function flushLog(){const q=logQ;logQ=[];if(!q.length||!db)return;let docs=q;
+  if(q.length>6){const c={};q.forEach(e=>c[e.tipo]=(c[e.tipo]||0)+1);const NM={nuevo:'nuevos',eliminado:'eliminados',venta:'ventas',gasto:'gastos',precio:'cambios de precio',cambio:'cambios'};
+    docs=[{tipo:c.venta?'venta':'cambio',txt:q.length+' cambios de golpe ('+Object.entries(c).map(([k,v])=>v+' '+(NM[k]||k)).join(', ')+'): '+q.slice(0,5).map(e=>e.txt).join(' · ')+(q.length>5?' · …':'')}]}
+  const t0=Date.now();for(let i=0;i<docs.length;i++){try{await db.collection('actividad').doc(uid()).set({t:t0+i,u:me||'',tipo:docs[i].tipo,txt:String(docs[i].txt).slice(0,1500)})}catch(e){}}}
 async function write(col,id,obj){
+  const prev=S[col][id]?{...S[col][id]}:null;
+  if(db&&COLS.includes(col)){try{logAct(describe(col,id,prev,obj?{...obj}:null))}catch(e){}}
   if(obj)S[col][id]=obj;else delete S[col][id];
   if(!db){saveLocal();return}
   const ref=db.collection(col).doc(id);
@@ -499,8 +537,18 @@ function renderGastos(C){
 }
 
 /* ---------- render ---------- */
-const views=['panel','lotes','productos','gastos','datos'];
+const views=['panel','lotes','productos','gastos','actividad','datos'];
 let C=null;
+const AICON={venta:'💰',nuevo:'➕',eliminado:'🗑️',gasto:'🧾',precio:'🏷️',cambio:'✏️'};
+const ATXT={venta:'Ventas',nuevo:'Nuevos',eliminado:'Eliminados',gasto:'Gastos',precio:'Precios',cambio:'Otros cambios'};
+let actF='';
+function renderAct(){
+  const el=$('#actBody');if(!db){el.innerHTML='<div class="empty">La actividad se ve cuando entras con tu cuenta de Google.</div>';return}
+  const list=ACT.filter(a=>!actF||a.tipo===actF);
+  const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit'})};
+  el.innerHTML=`<div class="tools"><span class="seg" role="group" aria-label="Filtrar">${[['','Todo'],...Object.entries(ATXT)].map(([k,t])=>`<button type="button" data-actf="${k}" class="${actF===k?'on':''}" aria-pressed="${actF===k}">${t}</button>`).join('')}</span></div>`+
+   (list.length?`<div class="card"><div class="acts-list">${list.map(a=>`<div class="act"><span class="ai">${AICON[a.tipo]||'✏️'}</span><div><div>${esc(a.txt)}</div><small>${esc(fmt(a.t))} · ${esc((a.u||'').split('@')[0]||'—')}</small></div></div>`).join('')}</div></div>`:'<div class="empty">Todavía no hay movimientos. Aquí verás cada venta, gasto, cambio de precio, producto nuevo o eliminado, y quién lo hizo.</div>');
+}
 function lotOpts(sel,first){const ls=Object.entries(S.lotes).sort((a,b)=>(b[1].fecha||'').localeCompare(a[1].fecha||''));sel.innerHTML=first+ls.map(([id,l])=>`<option value="${esc(id)}">${esc(l.nombre)}</option>`).join('')}
 function render(){
   const ae=document.activeElement,keep=ae&&ae.id&&ae.dataset&&ae.dataset.pf?{id:ae.id,v:ae.value}:null;
@@ -509,7 +557,7 @@ function render(){
   views.forEach(x=>$('#v-'+x).hidden=x!==v);
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
   for(const [sel,first] of [['#fLote','<option value="">Todos los lotes</option>'],['#pl','<option value="">Todos los lotes</option><option value="-">Compras individuales</option>']]){const e=$(sel),cur=e.value;lotOpts(e,first);e.value=[...e.options].some(o=>o.value===cur)?cur:''}
-  if(v==='panel')renderPanel(C);if(v==='lotes')renderLotes(C);if(v==='productos')renderProductos(C);if(v==='gastos')renderGastos(C);
+  if(v==='panel')renderPanel(C);if(v==='lotes')renderLotes(C);if(v==='productos')renderProductos(C);if(v==='gastos')renderGastos(C);if(v==='actividad')renderAct();
   if(keep){const e=document.getElementById(keep.id);if(e){if(e.tagName==='INPUT')e.value=keep.v;e.focus()}}
   $('#counts').textContent=`${Object.keys(S.lotes).length} lotes, ${Object.keys(S.productos).length} productos y ${Object.keys(S.gastos).length} gastos guardados.`;
   $('#modeNote').textContent=db?'Tus datos se guardan en la nube de esta página y se comparten con quien tenga acceso a ella. Aun así, descarga un respaldo de vez en cuando.':'Tus datos se guardan solo en este navegador. Descarga un respaldo seguido para no perderlos.';
@@ -550,7 +598,7 @@ function gastoForm(id,lid){const g=id?S.gastos[id]:{fecha:today(),categoria:lid?
   {k:'categoria',l:'Tipo',t:'select',o:Object.entries(CATS)},{k:'loteId',l:'Lote (opcional)',t:'select',o:[['','Ninguno: gasto general'],...Object.entries(S.lotes).map(([k,l])=>[k,l.nombre])]},
   {k:'productoId',l:'Producto (opcional)',t:'select',full:1,o:[['','Ninguno'],...Object.entries(S.productos).map(([k,p])=>[k,p.nombre+(S.lotes[p.loteId]?' · '+S.lotes[p.loteId].nombre:'')])]}],g,o=>{if(o.productoId)o.loteId='';return put('gastos',id||uid(),o)},id&&(()=>put('gastos',id,null)))}
 
-document.addEventListener('click',e=>{if(e.target.id==='togSheet'){sheet=!sheet;return render()}const sb=e.target.closest('[data-est]');if(sb){setEstado(sb.dataset.sid,sb.dataset.est);return}const bk=e.target.closest('[data-bulk]');if(bk)return bulkForm(bk.dataset.bulk);const ag=e.target.closest('[data-addg]');if(ag)return gastoForm(null,ag.dataset.addg);const le=e.target.closest('[data-lot-edit]');if(le)return lotForm(le.dataset.lotEdit);const t=e.target.closest('[data-lot],[data-open],[data-prod],[data-gas],[data-addp]');if(!t)return;
+document.addEventListener('click',e=>{if(e.target.id==='togSheet'){sheet=!sheet;return render()}const sb=e.target.closest('[data-est]');if(sb){setEstado(sb.dataset.sid,sb.dataset.est);return}const bk=e.target.closest('[data-bulk]');if(bk)return bulkForm(bk.dataset.bulk);const af=e.target.closest('[data-actf]');if(af){actF=af.dataset.actf;return render()}const ag=e.target.closest('[data-addg]');if(ag)return gastoForm(null,ag.dataset.addg);const le=e.target.closest('[data-lot-edit]');if(le)return lotForm(le.dataset.lotEdit);const t=e.target.closest('[data-lot],[data-open],[data-prod],[data-gas],[data-addp]');if(!t)return;
   if(t.dataset.lot||t.dataset.open){openLot=t.dataset.lot||t.dataset.open;if(location.hash!=='#lotes')location.hash='lotes';else render()}
   else if(t.dataset.prod)prodForm(t.dataset.prod);else if(t.dataset.gas)gastoForm(t.dataset.gas);else if(t.dataset.addp)prodForm(null,t.dataset.addp)});
 $('#addLote').onclick=()=>lotForm(openLot);$('#backLotes').onclick=()=>{openLot=null;render()};
@@ -655,6 +703,8 @@ const listen=()=>{
     if(!snap.metadata.fromCache){got[c]=1;if(COLS.every(k=>got[k])){clearTimeout(timer);sy.textContent='Compartido en la nube · se sincroniza solo';const j=loadLocal();$('#migrate').hidden=!(j&&COLS.some(k=>Object.keys(j[k]||{}).length))}}
     render()},err=>{clearTimeout(timer);sy.textContent=err&&err.code==='permission-denied'?'Esta cuenta no tiene permiso':'No se pudo conectar con la nube'}));
 };
+let ACT=[],actUn=null;
+function listenAct(){try{actUn=db.collection('actividad').orderBy('t','desc').limit(150).onSnapshot(sn=>{ACT=sn.docs.map(x=>({id:x.id,...x.data()}));if(location.hash==='#actividad')render()},()=>{})}catch(e){}}
 const FC=window.FIREBASE_CONFIG||{};
 if(window.firebase&&FC.apiKey&&FC.projectId){
   firebase.initializeApp(FC);
@@ -672,7 +722,7 @@ if(window.firebase&&FC.apiKey&&FC.projectId){
     const em=(u.email||'').toLowerCase();
     if(OK.length&&!OK.includes(em)){lg.hidden=false;btn.hidden=true;out.hidden=false;msg.textContent='La cuenta '+u.email+' no tiene acceso a estas cuentas.';return}
     lg.hidden=true;$('#salir').hidden=false;$('#salir').title=u.email;
-    db=fs;unsub=listen();
+    me=u.email||'';db=fs;unsub=listen();listenAct();unsub.push(()=>{actUn&&actUn();actUn=null;ACT=[]});
   });
 }else (async()=>{
   if(!window.claude?.use)return;
