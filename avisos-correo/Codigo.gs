@@ -1,14 +1,15 @@
 /**
  * Avisos por correo de ElectroTech Cuentas.
- * Revisa la actividad en Firebase cada 10 minutos y, si hubo cambios,
- * manda un solo correo con el resumen a los dos socios.
+ * Cada 5 minutos: 1) manda a los clientes las notas y garantías que pediste
+ * desde el programa, y 2) si hubo cambios, manda un resumen a los dos socios.
  * Paso único: ejecuta la función «instalar» y acepta los permisos.
  */
 const PROYECTO = 'electrotech-gdl';
 const CORREOS = ['josuehernandez1722@gmail.com', 'jonathanmfaa@gmail.com'];
 const PAGINA = 'https://josuerhdz.github.io/ElectroTech-Cuentas/';
 const ZONA = 'America/Mexico_City';
-const MINUTOS = 10; // cada cuánto revisa (5, 10, 15 o 30)
+const MINUTOS = 5; // cada cuánto revisa (5, 10, 15 o 30)
+const NOMBRE = 'ElectroTech Guadalajara';
 
 function instalar() {
   ScriptApp.getProjectTriggers().forEach(t => ScriptApp.deleteTrigger(t));
@@ -18,6 +19,7 @@ function instalar() {
   MailApp.sendEmail({
     to: CORREOS.join(','),
     subject: 'ElectroTech: avisos por correo activados',
+    name: NOMBRE,
     htmlBody: 'Desde ahora recibirán aquí un resumen cuando alguien venda, agregue, elimine o cambie algo en <a href="' + PAGINA + '">las cuentas</a>.'
   });
 }
@@ -27,6 +29,7 @@ function desinstalar() {
 }
 
 function revisarActividad() {
+  try { procesarCorreos(); } catch (e) { console.error(e); }
   const props = PropertiesService.getScriptProperties();
   const ultimo = Number(props.getProperty('ultimo') || Date.now());
   const items = leerActividad_(ultimo);
@@ -49,6 +52,38 @@ function revisarActividad() {
       '<p><a href="' + PAGINA + '" style="display:inline-block;background:#2f7cf6;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Abrir las cuentas</a></p></div>'
   });
   props.setProperty('ultimo', String(items[items.length - 1].t));
+}
+
+function procesarCorreos() {
+  const base = 'https://firestore.googleapis.com/v1/';
+  const consulta = {structuredQuery: {
+    from: [{collectionId: 'correos'}],
+    where: {fieldFilter: {field: {fieldPath: 'estado'}, op: 'EQUAL', value: {stringValue: 'pendiente'}}},
+    limit: 20
+  }};
+  const docs = firestore_('documents:runQuery', 'post', consulta).filter(x => x.document).map(x => x.document);
+  docs.forEach(d => {
+    const f = d.fields || {}, v = k => f[k] ? (f[k].stringValue || '') : '';
+    let estado = 'enviado';
+    try {
+      MailApp.sendEmail({to: v('para'), subject: v('asunto'), htmlBody: v('html'), name: NOMBRE, replyTo: CORREOS[0]});
+    } catch (e) { estado = 'error: ' + String(e.message || e).slice(0, 200); }
+    UrlFetchApp.fetch(base + d.name + '?updateMask.fieldPaths=estado&updateMask.fieldPaths=enviado', {
+      method: 'patch', contentType: 'application/json', muteHttpExceptions: true,
+      headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Goog-User-Project': PROYECTO},
+      payload: JSON.stringify({fields: {estado: {stringValue: estado}, enviado: {integerValue: String(Date.now())}}})
+    });
+  });
+}
+
+function firestore_(ruta, metodo, cuerpo) {
+  const url = 'https://firestore.googleapis.com/v1/projects/' + PROYECTO + '/databases/(default)/' + ruta;
+  const r = UrlFetchApp.fetch(url, {
+    method: metodo, contentType: 'application/json', payload: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), 'X-Goog-User-Project': PROYECTO}, muteHttpExceptions: true
+  });
+  if (r.getResponseCode() !== 200) throw new Error('Firebase respondió ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
+  return JSON.parse(r.getContentText());
 }
 
 function leerActividad_(desde) {
