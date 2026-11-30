@@ -5,7 +5,7 @@
  * Paso único: ejecuta la función «instalar» y acepta los permisos.
  */
 const PROYECTO = 'electrotech-gdl';
-const CORREOS = ['josuehernandez1722@gmail.com', 'jonathanmfaa@gmail.com'];
+const CORREOS = ['TU-CORREO@gmail.com', 'CORREO-DE-TU-SOCIO@gmail.com']; // ← pon aquí sus correos
 const PAGINA = 'https://josuerhdz.github.io/ElectroTech-Cuentas/';
 const ZONA = 'America/Mexico_City';
 const MINUTOS = 5; // cada cuánto revisa (5, 10, 15 o 30)
