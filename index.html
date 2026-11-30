@@ -112,7 +112,7 @@ dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(2px)}
 dialog form{padding:22px}
 dialog h3{margin:0 0 16px;font-size:21px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.fields label{display:grid;gap:5px;font-size:14px;color:var(--mute);font-weight:600}
+.fields label{display:grid;gap:5px;font-size:14px;color:var(--mute);font-weight:600;align-content:start}
 .fields .full{grid-column:1/-1}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .acts .sp{flex:1}
@@ -200,6 +200,14 @@ nav .mx{display:none}
 .fotos.sel .ft img{cursor:pointer;opacity:.55}.fotos.sel .ft.on img{opacity:1}
 .ft .ck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);border:2px solid #fff;display:grid;place-items:center;font-size:13px;font-weight:800}
 .fotos.sel .ft.on .ck{background:var(--blue);border-color:var(--blue)}
+.dtop{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-22px -22px 16px;padding:14px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dtop h3{margin:0 auto 0 0}
+.dbtn{display:flex;gap:8px}.dbtn button{min-height:38px;padding:0 14px;font-size:14px}
+.cf{width:min(420px,92vw);margin:auto;border-radius:18px}
+.cfb{padding:22px;text-align:center}.cfi{font-size:34px}.cfb p{font-size:16px;margin:8px 0 4px}
+.cfb .acts{justify-content:center}.cfb .acts .sp{display:none}
+button.dangerbg{background:var(--pink);border-color:var(--pink);color:#fff}
+@media(max-width:700px){.dbtn span{display:none}.dtop{padding:12px 16px;margin:-22px -22px 14px}}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid2,.lotgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
@@ -379,6 +387,7 @@ window.CORREOS_PERMITIDOS = [];
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
 <div id="toast" role="status"></div>
 <div id="printArea"></div>
+<dialog id="cf" class="cf"><div class="cfb"><div class="cfi">⚠️</div><p id="cfMsg"></p><div class="acts"><span class="sp"></span><button type="button" id="cfNo">Cancelar</button><button type="button" class="pri dangerbg" id="cfOk">Sí, eliminar</button></div></div></dialog>
 <dialog id="lb" aria-label="Fotos"><div id="lbTop"><span id="lbName"></span><span id="lbCnt"></span><button type="button" id="lbShare">📤 Compartir</button><button type="button" id="lbClose" aria-label="Cerrar">✕</button></div>
 <div id="lbStage"><button type="button" id="lbPrev" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button type="button" id="lbNext" aria-label="Siguiente">›</button></div><div id="lbDots"></div></dialog>
 <div id="login" hidden><div class="box"><img src="logo-et.png" alt="" style="width:170px;margin:0 auto"><h1 style="font-style:italic;font-weight:800">Electro<span style="color:var(--blue)">Tech</span></h1><p style="letter-spacing:.3em;text-transform:uppercase;font-size:12px;color:var(--silver)">Guadalajara · Cuentas</p><p id="loginMsg">Entra con tu cuenta de Google para ver y editar las cuentas.</p><button id="loginBtn">Entrar con Google</button><button id="loginOut" hidden>Usar otra cuenta</button></div></div>
@@ -661,17 +670,19 @@ $('#pe').innerHTML+='<option value="disp">Disponibles (sin vender)</option>'+Obj
 
 /* ---------- formularios ---------- */
 const dlg=$('#dlg'),frm=$('#frm');
+function askConfirm(msg,ok){return new Promise(res=>{const d=$('#cf');$('#cfMsg').textContent=msg;$('#cfOk').textContent=ok||'Sí, eliminar';
+  const done=v=>{d.close();res(v)};$('#cfOk').onclick=()=>done(true);$('#cfNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#cfNo').focus()})}
 function openForm(title,fields,data,onSave,onDel){
   frm.oninput=frm.onchange=null;
-  frm.innerHTML=`<h3>${esc(title)}</h3><div class="fields">${fields.map(f=>{const v=data[f.k]??f.def??'';const id='f_'+f.k;let inp;
+  frm.innerHTML=`<div class="dtop"><h3>${esc(title)}</h3><div class="dbtn">${onDel?'<button type="button" class="danger" data-fdel title="Eliminar">🗑️<span> Eliminar</span></button>':''}<button type="button" data-fclose>Cerrar</button><button class="pri">Guardar</button></div></div><div class="fields">${fields.map(f=>{const v=data[f.k]??f.def??'';const id='f_'+f.k;let inp;
     if(f.t==='select')inp=`<select id="${id}" name="${f.k}">${f.o.map(([k,l])=>`<option value="${esc(k)}"${String(v)===String(k)?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
     else if(f.t==='area')inp=`<textarea id="${id}" name="${f.k}">${esc(v)}</textarea>`;
     else inp=`<input id="${id}" name="${f.k}" type="${f.t==='money'?'text':f.t||'text'}" ${f.t==='money'?'inputmode="decimal" placeholder="0"':''} value="${esc(v)}" ${f.list?`list="dl_${f.k}"`:''} ${f.req?'required':''}>${f.list?`<datalist id="dl_${f.k}">${f.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:''}`;
     return `<label class="${f.full?'full':''}" ${f.show?`data-show="${f.show}"`:''}>${esc(f.l)}${inp}${f.h?`<span class="note">${esc(f.h)}</span>`:''}</label>`}).join('')}</div>
     <div class="acts">${onDel?'<button type="button" class="danger" id="fDel">Eliminar</button>':''}<span class="sp"></span><button type="button" id="fCancel">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>`;
   frm.onsubmit=async e=>{e.preventDefault();const o={...data};fields.forEach(f=>{let v=frm.elements[f.k].value;if(f.t==='money')v=v===''?'':num(v);o[f.k]=typeof v==='string'?v.trim():v});delete o.id;dlg.close();await onSave(o)};
-  $('#fCancel').onclick=()=>dlg.close();
-  if(onDel){const b=$('#fDel');b.onclick=async()=>{if(b.dataset.sure){dlg.close();await onDel()}else{b.dataset.sure=1;b.textContent='Toca otra vez para eliminar'}}}
+  $('#fCancel').onclick=()=>dlg.close();frm.querySelector('[data-fclose]').onclick=()=>dlg.close();
+  if(onDel){const nm=data.nombre||data.concepto||'';const go=async()=>{if(await askConfirm('¿Seguro que quieres eliminar'+(nm?' «'+nm+'»':' este registro')+'? Esta acción no se puede deshacer.')){dlg.close();await onDel()}};$('#fDel').onclick=go;frm.querySelector('[data-fdel]').onclick=go}
   if(!dlg.open)dlg.showModal();
 }
 function lotForm(id){const l=id?S.lotes[id]:{};openForm(id?'Editar lote':'Nuevo lote',[
@@ -692,7 +703,7 @@ function prodForm(id,loteId){const p=id?S.productos[id]:{loteId:loteId||'',estad
   {k:'reparacion',l:'Reparación',t:'money'},{k:'publicidad',l:'Publicidad',t:'money'},{k:'otros',l:'Otros gastos',t:'money'},
   {k:'estado',l:'Estado',t:'select',o:Object.entries(ESTADOS)},{k:'precioVenta',l:'Precio de venta',t:'money'},{k:'fechaVenta',l:'Fecha de venta',t:'date'},
   {k:'notas',l:'Notas',t:'area',full:1}],p,async o=>{if(num(o.precioVenta)>0&&o.estado!=='vendido'&&o.estado!=='quedamos'&&!id)o.estado='vendido';if((o.estado==='vendido'||o.estado==='quedamos')&&!o.fechaVenta)o.fechaVenta=today();await put('productos',id||uid(),o)},id&&(()=>put('productos',id,null)));
-  if(id){const av=p.estado!=='vendido'&&p.estado!=='quedamos';frm.querySelector('h3').insertAdjacentHTML('afterend',`${num(p.nFotos)?`<div class="pthumbs" id="pTh"></div>`:''}<div class="xacts" style="margin:-4px 0 14px"><button type="button" data-fotos="${esc(id)}">📷 Fotos${num(p.nFotos)?' ('+num(p.nFotos)+')':''}</button><button type="button" data-share="${esc(id)}">📤 Compartir con cliente</button><button type="button" data-ad="${esc(id)}">📣 Anuncio Marketplace</button>${av?`<button type="button" class="pri" data-venta="${esc(id)}">🧾 Vender y hacer nota</button>`:p.notaId&&S.notas[p.notaId]?`<button type="button" data-nota="${esc(p.notaId)}">🧾 Ver nota de venta</button>`:''}</div>`);if(num(p.nFotos))getFotos(id).then(l=>{const el=$('#pTh');if(el)el.innerHTML=l.filter(f=>okImg(f.data)).map((f,i)=>`<button type="button" class="thumb" data-gi="${i}"><img src="${f.data}" alt=""></button>`).join('')}).catch(()=>{})}}
+  if(id){const av=p.estado!=='vendido'&&p.estado!=='quedamos';frm.querySelector('.dtop').insertAdjacentHTML('afterend',`${num(p.nFotos)?`<div class="pthumbs" id="pTh"></div>`:''}<div class="xacts" style="margin:-4px 0 14px"><button type="button" data-fotos="${esc(id)}">📷 Fotos${num(p.nFotos)?' ('+num(p.nFotos)+')':''}</button><button type="button" data-share="${esc(id)}">📤 Compartir con cliente</button><button type="button" data-ad="${esc(id)}">📣 Anuncio Marketplace</button>${av?`<button type="button" class="pri" data-venta="${esc(id)}">🧾 Vender y hacer nota</button>`:p.notaId&&S.notas[p.notaId]?`<button type="button" data-nota="${esc(p.notaId)}">🧾 Ver nota de venta</button>`:''}</div>`);if(num(p.nFotos))getFotos(id).then(l=>{const el=$('#pTh');if(el)el.innerHTML=l.filter(f=>okImg(f.data)).map((f,i)=>`<button type="button" class="thumb" data-gi="${i}"><img src="${f.data}" alt=""></button>`).join('')}).catch(()=>{})}}
 function gastoForm(id,lid){const g=id?S.gastos[id]:{fecha:today(),categoria:lid?'flete':'publicidad',loteId:lid||''};openForm(id?'Editar gasto':'Nuevo gasto',[
   {k:'fecha',l:'Fecha',t:'date'},{k:'monto',l:'Monto',t:'money',req:1},{k:'concepto',l:'Concepto',req:1,full:1},
   {k:'categoria',l:'Tipo',t:'select',o:Object.entries(CATS)},{k:'loteId',l:'Lote (opcional)',t:'select',o:[['','Ninguno: gasto general'],...Object.entries(S.lotes).map(([k,l])=>[k,l.nombre])]},
@@ -789,7 +800,7 @@ const csvProds=sep=>{const q=v=>{const s=String(v??'');return /[",;\n\t]/.test(s
 $('#expJson').onclick=()=>save('respaldo-lotes-'+today()+'.json',JSON.stringify(S,null,1));
 $('#expCsv').onclick=()=>save('productos-'+today()+'.csv','﻿'+csvProds(','),csvProds('\t'));
 $('#copyCsv').onclick=()=>copy(csvProds('\t'));
-$('#clearSample').onclick=async()=>{const ids=Object.entries(S.lotes).filter(([,l])=>l.ejemplo).map(([id])=>id);for(const [pid,p] of Object.entries(S.productos))if(p.ejemplo||ids.includes(p.loteId))await write('productos',pid,null);for(const [gid,g] of Object.entries(S.gastos))if(g.ejemplo)await write('gastos',gid,null);for(const id of ids)await write('lotes',id,null);render();toast('Datos de ejemplo borrados')};
+$('#clearSample').onclick=async()=>{if(!await askConfirm('¿Borrar todos los datos de ejemplo?','Sí, borrar'))return;const ids=Object.entries(S.lotes).filter(([,l])=>l.ejemplo).map(([id])=>id);for(const [pid,p] of Object.entries(S.productos))if(p.ejemplo||ids.includes(p.loteId))await write('productos',pid,null);for(const [gid,g] of Object.entries(S.gastos))if(g.ejemplo)await write('gastos',gid,null);for(const id of ids)await write('lotes',id,null);render();toast('Datos de ejemplo borrados')};
 $('#migrate').onclick=async()=>{const j=loadLocal();if(!j)return;let n=0;for(const c of COLS)for(const [id,o] of Object.entries(j[c]||{})){await write(c,id,o);n++}render();toast(n+' registros subidos');$('#migrate').hidden=true};
 
 /* ---------- negocio, clientes, notas, garantías, fotos, anuncios ---------- */
@@ -899,9 +910,9 @@ function notaView(id){
   $('#vWa').onclick=()=>window.open('https://wa.me/'+phoneWA(cli.telefono)+'?text='+encodeURIComponent(waText(n)),'_blank','noopener');
   $('#vMail').onclick=()=>queueMail(cli.correo,'Tu nota de venta #'+String(n.folio).padStart(4,'0')+' · ElectroTech Guadalajara',docHTML(n,'nota')+(G?'<hr style="margin:30px 0;border:0;border-top:1px dashed #ccc">'+docHTML(n,'garantia'):''),'la nota #'+n.folio);
   if(G){$('#gPrint').onclick=()=>printDoc(docHTML(n,'garantia'));$('#gMail').onclick=()=>queueMail(cli.correo,'Tu póliza de garantía · ElectroTech Guadalajara',docHTML(n,'garantia'),'la garantía de la nota #'+n.folio);
-    const b=$('#gDel');b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toca otra vez para quitarla';return}await put('notas',id,{...n,garantia:null});notaView(id)}}
+    const b=$('#gDel');b.onclick=async()=>{if(!await askConfirm('¿Quitar la garantía de esta nota?','Sí, quitarla'))return;await put('notas',id,{...n,garantia:null});notaView(id)}}
   else $('#gAdd').onclick=()=>garantiaForm(id);
-  const d=$('#vDel');d.onclick=async()=>{if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Toca otra vez: los productos vuelven a disponibles';return}dlg.close();
+  const d=$('#vDel');d.onclick=async()=>{if(!await askConfirm('¿Eliminar la nota #'+String(n.folio).padStart(4,'0')+'? Los productos de esta nota vuelven a quedar disponibles.'))return;dlg.close();
     for(const it of n.items||[]){const p=S.productos[it.productoId];if(p&&p.notaId===id)await write('productos',it.productoId,{...p,estado:'publicado',precioVenta:'',fechaVenta:'',clienteId:'',notaId:''})}
     await put('notas',id,null);toast('Nota eliminada')};
   if(!dlg.open)dlg.showModal();
@@ -948,7 +959,7 @@ async function fotosForm(pid){const p=S.productos[pid];if(!p)return;
   $('#fIn').onchange=async e=>{const fs=[...e.target.files].slice(0,Math.max(0,8-list.length));e.target.value='';if(!fs.length){toast('Máximo 8 fotos');return}
     toast('Subiendo '+fs.length+' foto(s)…');for(const f of fs){try{const d=await compress(f);const fid=uid(),doc={productoId:pid,data:d,t:Date.now(),u:me||''};await db.collection('fotos').doc(fid).set(doc);list.push({id:fid,...doc})}catch(err){toast('Una foto no se pudo subir')}}
     FOTOS[pid]=list;draw(list);await sync();logAct({tipo:'cambio',txt:'Agregó '+fs.length+' foto(s) a '+p.nombre})};
-  $('#fGrid').onclick=async e=>{const gi=e.target.closest('[data-gi]');if(gi){openGal(pid,+gi.dataset.gi);return}const b=e.target.closest('[data-delfoto]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar?';b.classList.add('sure');return}
+  $('#fGrid').onclick=async e=>{const gi=e.target.closest('[data-gi]');if(gi){openGal(pid,+gi.dataset.gi);return}const b=e.target.closest('[data-delfoto]');if(!b)return;if(!await askConfirm('¿Borrar esta foto?','Sí, borrar'))return;
     try{await db.collection('fotos').doc(b.dataset.delfoto).delete();list=list.filter(f=>f.id!==b.dataset.delfoto);FOTOS[pid]=list;draw(list);await sync()}catch(err){toast('No se pudo borrar')}};
 }
 
@@ -1057,10 +1068,14 @@ const listen=()=>{
   const sy=$('#sync');sy.textContent='Conectando…';
   const got={};const timer=setTimeout(()=>{sy.textContent='Sin conexión: los datos pueden no estar al día'},10000);
   return COLS.map(c=>db.collection(c).onSnapshot({includeMetadataChanges:true},snap=>{const o={};snap.docs.forEach(x=>{const v=x.data();if(v)o[x.id]={...v}});S[c]=o;
-    if(!snap.metadata.fromCache){got[c]=1;if(COLS.every(k=>got[k])){clearTimeout(timer);sy.textContent='Compartido en la nube · se sincroniza solo';const j=loadLocal();$('#migrate').hidden=!(j&&COLS.some(k=>Object.keys(j[k]||{}).length))}}
+    if(!snap.metadata.fromCache){got[c]=1;if(COLS.every(k=>got[k])){clearTimeout(timer);setTimeout(()=>{try{backfillThumbs()}catch(e){}},1500);sy.textContent='Compartido en la nube · se sincroniza solo';const j=loadLocal();$('#migrate').hidden=!(j&&COLS.some(k=>Object.keys(j[k]||{}).length))}}
     render()},err=>{clearTimeout(timer);if(err&&err.code==='permission-denied'&&window.__denied)return window.__denied();sy.textContent='No se pudo conectar con la nube'}));
 };
 let ACT=[],actUn=null;
+let thumbRun=false;
+async function backfillThumbs(){if(thumbRun||!db||!db.collection('fotos').where)return;thumbRun=true;
+  try{for(const [id,p] of Object.entries(S.productos)){if(!db)break;if(num(p.nFotos)>0&&!okImg(p.thumb)){const l=(await getFotos(id,true)).filter(f=>okImg(f.data));const th=l[0]?await makeThumb(l[0].data):'';const o=S.productos[id];if(o&&th)await write('productos',id,{...o,thumb:th,nFotos:l.length})}}
+  }catch(e){}render()}
 function listenAct(){try{actUn=db.collection('actividad').orderBy('t','desc').limit(150).onSnapshot(sn=>{ACT=sn.docs.map(x=>({id:x.id,...x.data()}));if(location.hash==='#actividad')render()},()=>{})}catch(e){}}
 const FC=window.FIREBASE_CONFIG||{};
 if(window.firebase&&FC.apiKey&&FC.projectId){
