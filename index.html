@@ -222,6 +222,11 @@ button.dangerbg{background:var(--pink);border-color:var(--pink);color:#fff}
 .who .card.hi{background:linear-gradient(135deg,#0f4fb8,#0a1e40);border-color:#1e7bff}
 .wn{color:var(--mute);font-weight:600;font-size:14px}.wt{font-size:28px;font-weight:700;margin:2px 0 8px;font-variant-numeric:tabular-nums}
 .wr{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-bottom:6px}.wr b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fields.rep{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.pgrow{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:14px}
+.pgrow button{min-height:32px;padding:0 10px}
+.pgadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.pgadd select,.pgadd input{width:auto;min-width:110px;flex:1 1 110px;min-height:40px}.pgadd button{min-height:40px}
 [hidden]{display:none!important}
 @media(max-width:900px){.grid2,.lotgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
@@ -437,7 +442,7 @@ const LS='cuentasElectro.v1';
 const loadLocal=()=>{try{return JSON.parse(localStorage.getItem(LS)||'null')}catch(e){return null}};
 const saveLocal=()=>{if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
-const LBL={nombre:'Nombre',categoria:'Categoría',costoCompra:'Costo',valorRef:'Precio esperado',precioVenta:'Precio de venta',fechaVenta:'Fecha de venta',estado:'Estado',reparacion:'Reparación',publicidad:'Publicidad',flete:'Flete',otros:'Otros gastos',comision:'Otros gastos del lote',costo:'Precio del lote',fecha:'Fecha',origen:'Proveedor',notas:'Notas',loteId:'Lote',productoId:'Producto',monto:'Monto',concepto:'Concepto',reparto:'Reparto',fechaCompra:'Fecha de compra',paqueteNombre:'Paquete',cerro:'Cerró el trato',metodo:'Forma de pago',tiene:'Tiene el dinero',pagoQuien:'Pagó',pagoCon:'Pagó con',marca:'Marca',modelo:'Modelo',condicion:'Condición',detalles:'Características',telefono:'Teléfono',correo:'Correo',direccion:'Dirección'};
+const LBL={nombre:'Nombre',categoria:'Categoría',costoCompra:'Costo',valorRef:'Precio esperado',precioVenta:'Precio de venta',fechaVenta:'Fecha de venta',estado:'Estado',reparacion:'Reparación',publicidad:'Publicidad',flete:'Flete',otros:'Otros gastos',comision:'Otros gastos del lote',costo:'Precio del lote',fecha:'Fecha',origen:'Proveedor',notas:'Notas',loteId:'Lote',productoId:'Producto',monto:'Monto',concepto:'Concepto',reparto:'Reparto',fechaCompra:'Fecha de compra',paqueteNombre:'Paquete',cerro:'Cerró el trato',quien:'Se lo quedó',aportes:'Aportes',metodo:'Forma de pago',tiene:'Tiene el dinero',pagoQuien:'Pagó',pagoCon:'Pagó con',marca:'Marca',modelo:'Modelo',condicion:'Condición',detalles:'Características',telefono:'Teléfono',correo:'Correo',direccion:'Dirección'};
 const MONEYK=new Set(['costoCompra','valorRef','precioVenta','reparacion','publicidad','flete','otros','comision','costo','monto']);
 const fv=(k,v)=>{if(v===''||v==null)return '(vacío)';if(MONEYK.has(k))return m(num(v));if(k==='estado')return ESTADOS[v]||v;if(k==='loteId')return S.lotes[v]?.nombre||'(ninguno)';if(k==='productoId')return S.productos[v]?.nombre||'(ninguno)';if(k==='reparto')return REPARTO[v]||v;if(/^fecha/.test(k))return fdate(v);return String(v)};
 function describe(col,id,a,b){
@@ -493,7 +498,7 @@ function calc(){
     const extra=[['flete',num(l.flete)],['comision',num(l.comision)],['publicidad',num(l.publicidad)]];lg.forEach(g=>extra.push([CATS[g.categoria]?g.categoria:'otros',num(g.monto)]));
     const G={flete:0,comision:0,reparacion:0,publicidad:0,otros:0};extra.forEach(([k,v])=>G[k]+=v);lots[lid].g=G;
     const fixed=ps.filter(p=>num(p.costoCompra)>0),rest=ps.filter(p=>!(num(p.costoCompra)>0));const fx=fixed.reduce((a,p)=>a+num(p.costoCompra),0);
-    lots[lid].fx=fx;lots[lid].over=num(l.costo)>0&&fx>num(l.costo)?fx-num(l.costo):0;const remain=Math.max(0,num(l.costo)-fx);
+    lots[lid].fx=fx;lots[lid].over=num(l.costo)>0&&fx-num(l.costo)>0.5?fx-num(l.costo):0;const remain=Math.max(0,num(l.costo)-fx);
     if(!ps.length){lots[lid].unassigned=num(l.costo)+extra.reduce((a,e)=>a+e[1],0);G.otros+=num(l.costo);return}
     if(rest.length){const known=rest.map(p=>num(p.valorRef)).filter(v=>v>0);const avg=known.length?known.reduce((a,b)=>a+b,0)/known.length:1;
       const w=rest.map(p=>l.reparto==='igual'?1:(num(p.valorRef)||avg));const sw=w.reduce((a,b)=>a+b,0)||1;rest.forEach((p,i)=>{p.c.compra+=remain*w[i]/sw})}
@@ -622,6 +627,7 @@ function renderLot(l){
   ${(()=>{const ln=(t,v,c)=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${t}</span><b class="${c||''}">${esc(m(v,1))}</b></div>`;
     return `<div class="card"><h3>Resumen</h3><p class="sub">Cómo se llega a la ganancia de este lote.</p><div class="rows">${ln(`Ganancia por productos (${l.nv} vendidos: venta − costo)`,l.gpSold)}${l.nk?ln(`Nos lo quedamos (${l.nk}, a costo)`,-l.keptC,'neg'):''}${ln('Gastos del lote (lo de cada producto ya va en su costo)',-l.gTot,'neg')}${ln('<b>Ganancia real</b>',l.ganReal,l.ganReal>=0?'pos':'neg')}${l.nav?ln(`Disponibles: ${l.nav} por vender, esperas ${esc(m(l.avV))}`+(l.missing?` (${l.missing} sin precio esperado)`:''),l.ex)+ln('<b>Ganancia esperada</b> si vendes lo disponible',l.ganReal+l.ex,l.ganReal+l.ex>=0?'pos':'neg'):''}</div></div>`})()}
   </div>
+  ${repartoHTML(l)}
   ${l.unassigned?`<p class="note">${l.ps.length?'Todos los productos tienen costo propio y sobran':'Este lote no tiene productos todavía:'} ${esc(m(l.unassigned))} de costo sin repartir.</p>`:''}${l.over?`<p class="neg">Los costos que escribiste por producto suman ${esc(m(l.over))} más que el precio del lote.</p>`:''}
   <div class="tools"><button class="pri" data-addp="${esc(l.id)}">Agregar producto</button><button data-bulk="${esc(l.id)}">Agregar varios</button><button data-pkg="${esc(l.id)}">📦 Paquete</button><button id="togSheet">${sheet?'Ver desglose de costos':'Editar en hoja'}</button></div>
   ${sheet?`<p class="note">Escribe directo en la hoja; se guarda al salir de cada casilla. Ganancia = precio de venta − costo (y su reparación o publicidad propia), como en tu Excel. Los gastos generales del lote se restan en el Resumen. Costo vacío = parte automática del precio del lote (en gris).</p>`:''}
@@ -724,7 +730,7 @@ function prodForm(id,loteId){const p=id?S.productos[id]:{loteId:loteId||'',estad
   {k:'valorRef',l:'Precio esperado de venta',t:'money',h:'Sirve para repartir el costo del lote.'},{k:'costoCompra',l:'Costo de compra',t:'money',h:'Si lo sabes. Vacío: se le asigna una parte del precio del lote.'},
   {k:'fechaCompra',l:'Fecha de compra (si es individual)',t:'date'},{k:'flete',l:'Flete de este producto',t:'money'},
   {k:'reparacion',l:'Reparación',t:'money'},{k:'publicidad',l:'Publicidad',t:'money'},{k:'otros',l:'Otros gastos',t:'money'},
-  {k:'estado',l:'Estado',t:'select',o:Object.entries(ESTADOS)},{k:'precioVenta',l:'Precio de venta',t:'money'},{k:'fechaVenta',l:'Fecha de venta',t:'date'},{k:'cerro',l:'¿Quién cerró el trato?',t:'select',o:sOpts()},{k:'metodo',l:'¿Cómo pagó el cliente?',t:'select',o:METODOS},{k:'tiene',l:'¿Quién tiene el dinero?',t:'select',o:sOpts()},
+  {k:'estado',l:'Estado',t:'select',o:Object.entries(ESTADOS)},{k:'quien',l:'Si es «Nos lo quedamos»: ¿quién se lo quedó?',t:'select',o:sOpts()},{k:'precioVenta',l:'Precio de venta',t:'money'},{k:'fechaVenta',l:'Fecha de venta',t:'date'},{k:'cerro',l:'¿Quién cerró el trato?',t:'select',o:sOpts()},{k:'metodo',l:'¿Cómo pagó el cliente?',t:'select',o:METODOS},{k:'tiene',l:'¿Quién tiene el dinero?',t:'select',o:sOpts()},
   {k:'notas',l:'Notas',t:'area',full:1}],p,async o=>{if(num(o.precioVenta)>0&&o.estado!=='vendido'&&o.estado!=='quedamos'&&!id)o.estado='vendido';if((o.estado==='vendido'||o.estado==='quedamos')&&!o.fechaVenta)o.fechaVenta=today();await put('productos',id||uid(),o)},id&&(()=>put('productos',id,null)));
   if(id){const av=p.estado!=='vendido'&&p.estado!=='quedamos';frm.querySelector('.dtop').insertAdjacentHTML('afterend',`${num(p.nFotos)?`<div class="pthumbs" id="pTh"></div>`:''}<div class="xacts" style="margin:-4px 0 14px"><button type="button" data-fotos="${esc(id)}">📷 Fotos${num(p.nFotos)?' ('+num(p.nFotos)+')':''}</button><button type="button" data-share="${esc(id)}">📤 Compartir con cliente</button><button type="button" data-ad="${esc(id)}">📣 Anuncio Marketplace</button>${av?`<button type="button" class="pri" data-venta="${esc(id)}">🧾 Vender y hacer nota</button>`:p.notaId&&S.notas[p.notaId]?`<button type="button" data-nota="${esc(p.notaId)}">🧾 Ver nota de venta</button>`:''}</div>`);if(num(p.nFotos))getFotos(id).then(l=>{const el=$('#pTh');if(el)el.innerHTML=l.filter(f=>okImg(f.data)).map((f,i)=>`<button type="button" class="thumb" data-gi="${i}"><img src="${f.data}" alt=""></button>`).join('')}).catch(()=>{})}}
 function gastoForm(id,lid){const g=id?S.gastos[id]:{fecha:today(),categoria:lid?'flete':'publicidad',loteId:lid||''};openForm(id?'Editar gasto':'Nuevo gasto',[
@@ -1156,6 +1162,44 @@ function paseForm(id){const v=id?S.movs[id]:{fecha:today(),tipo:'pase',de:SOCIOS
 function sociosForm(){const s=SOCIOS();openForm('Nombres de los socios',[{k:'a',l:'Socio 1',req:1},{k:'b',l:'Socio 2'}],{a:s[0]||'',b:s[1]||''},o=>put('config','dinero',{...(S.config?.dinero||{}),socios:[o.a,o.b].filter(Boolean)}))}
 $('#addMov').onclick=()=>paseForm(null);$('#editCuentas').onclick=sociosForm;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-dopen]');if(!t)return;const [k,id]=t.dataset.dopen.split('|');if(k==='p')prodForm(id);else if(k==='n')notaView(id);else if(k==='l')lotForm(id);else if(k==='g')gastoForm(id);else if(k==='m')paseForm(id)});
+
+/* ----- reparto del lote entre socios ----- */
+function reparto(l){
+  const so=SOCIOS(),ap=l.aportes||{},pg=Array.isArray(l.pagosSocios)?l.pagosSocios:[];
+  const C=l.ct,R={};so.forEach(s=>R[s]={puso:num(ap[s]),kept:0,keptN:0,tiene:0});
+  pg.forEach(x=>{if(R[x.de])R[x.de].puso+=num(x.monto);if(R[x.a])R[x.a].puso-=num(x.monto)});
+  l.ps.forEach(p=>{if(p.kept&&R[p.quien]){R[p.quien].kept+=p.total;R[p.quien].keptN++}if(p.vendido&&R[p.tiene])R[p.tiene].tiene+=p.venta});
+  const keptSin=l.ps.filter(p=>p.kept&&!R[p.quien]);
+  const sumAp=so.reduce((a,s)=>a+num(ap[s]),0);
+  so.forEach(s=>R[s].neto=R[s].puso-R[s].kept);
+  const I=so.reduce((a,s)=>a+R[s].neto,0);
+  const sold=l.ps.filter(p=>p.vendido),V=sold.reduce((a,p)=>a+p.venta,0),cSold=sold.reduce((a,p)=>a+p.total,0);
+  const av=l.ps.filter(p=>p.avail),cAv=av.reduce((a,p)=>a+p.total,0),eAv=av.reduce((a,p)=>a+num(p.valorRef),0);
+  const gan=V-cSold,ganEsp=gan+eAv-cAv;
+  // de lo cobrado: primero se regresa lo invertido (en proporción), lo que sobra es mitad y mitad
+  const rec=Math.min(V,Math.max(I,0)),extra=V-rec;
+  so.forEach(s=>{R[s].toca=(I>0?rec*R[s].neto/I:0)+extra/so.length;R[s].final=R[s].neto+ganEsp/so.length});
+  return {so,R,C,sumAp,I,V,gan,ganEsp,keptSin,eAv,nav:av.length,pg}}
+function repartoHTML(l){const P=reparto(l),so=P.so;if(!so.length)return '';
+  const fair=P.I/so.length,diff=so.length===2?(P.R[so[0]].neto-P.R[so[1]].neto)/2:0;
+  return `<div class="card" style="margin:0 0 16px"><div class="sec"><h3>Reparto entre socios</h3></div>
+  <p class="sub">Cuánto puso cada quien en este lote, lo que se quedó cada uno y cómo se reparte lo que se vaya cobrando. La ganancia es mitad y mitad.</p>
+  <div class="fields rep">${so.map(s=>`<label>${esc(s)} puso<input data-ap="${esc(s)}" data-lid="${esc(l.id)}" inputmode="decimal" value="${l.aportes?.[s]??''}" placeholder="0"></label>`).join('')}</div>
+  ${P.sumAp&&Math.abs(P.sumAp-P.C)>1?`<p class="note">Entre los dos pusieron ${esc(m(P.sumAp,1))} y el lote cuesta ${esc(m(P.C,1))} en el sistema (diferencia ${esc(m(P.sumAp-P.C,1))}).</p>`:''}
+  <h4 class="h4">Pagos entre ustedes por este lote</h4>
+  ${P.pg.map((x,i)=>`<div class="pgrow"><span>${esc(x.de)} le pagó a ${esc(x.a)} <b>${esc(m(num(x.monto),1))}</b>${x.nota?' · '+esc(x.nota):''}</span><button type="button" data-pgdel="${i}" data-lid="${esc(l.id)}" aria-label="Quitar">✕</button></div>`).join('')}
+  <div class="pgadd"><select id="pgDe">${so.map(s=>`<option>${esc(s)}</option>`).join('')}</select><span>le pagó a</span><select id="pgA">${so.slice().reverse().map(s=>`<option>${esc(s)}</option>`).join('')}</select><input id="pgM" inputmode="decimal" placeholder="Monto"><button type="button" data-pgadd="${esc(l.id)}">Agregar</button></div>
+  ${P.keptSin.length?`<p class="note neg">${P.keptSin.length} producto(s) en «Nos lo quedamos» no dicen quién se lo quedó: ${esc(P.keptSin.map(p=>p.nombre).join(', '))}. Ábrelos y elige.</p>`:''}
+  ${P.sumAp?`<div class="exp" style="margin-top:12px">${so.map(s=>{const r=P.R[s];return `<div class="it"><span><b>${esc(s)}</b><small>puso ${esc(m(r.puso,1))} (contando pagos entre ustedes)${r.kept?' · se quedó '+r.keptN+' producto(s) por '+esc(m(r.kept,1)):''} → invertido en lo que se vende: ${esc(m(r.neto,1))}</small></span><b>${esc(m(r.neto))}</b></div>`}).join('')}</div>
+  <p style="margin:10px 0 0">${Math.abs(diff)<1?'✅ Van parejos en lo invertido.':`⚖️ Para ir parejos, <b>${esc(diff>0?so[1]:so[0])}</b> le debe a <b>${esc(diff>0?so[0]:so[1])}</b> <b>${esc(m(Math.abs(diff),1))}</b>.`}</p>
+  <div class="sum" style="margin:14px 0 0"><div><span>Cobrado hasta ahora</span><b>${esc(m(P.V))}</b></div><div><span>Ganancia hasta ahora</span><b class="${P.gan>=0?'pos':'neg'}">${esc(m(P.gan))}</b></div><div class="hi"><span>Ganancia esperada${P.nav?' (vendiendo lo que falta)':''}</span><b>${esc(m(P.ganEsp))}</b></div></div>
+  <div class="exp" style="margin-top:12px">${so.map(s=>{const r=P.R[s],dif=r.tiene-r.toca;return `<div class="it"><span><b>De lo cobrado le toca a ${esc(s)}: ${esc(m(r.toca))}</b><small>${r.tiene?`tiene ${esc(m(r.tiene))} de estas ventas · `:''}${Math.abs(dif)<1?'está justo':dif>0?`debe pasar ${esc(m(dif))} a su socio`:`le falta recibir ${esc(m(-dif))}`} · al vender todo recibiría ${esc(m(r.final))} (ganancia ${esc(m(P.ganEsp/so.length))})</small></span></div>`}).join('')}</div>
+  <p class="note" style="margin-top:8px">De lo cobrado, primero se le regresa a cada quien lo que invirtió (en proporción) y lo que sobra es ganancia, mitad y mitad. «Tiene» sale de lo que pusieron en «¿Quién tiene el dinero?» al vender.</p>`:''}
+  </div>`}
+document.addEventListener('change',async e=>{const t=e.target.closest('[data-ap]');if(!t)return;const l=S.lotes[t.dataset.lid];if(!l)return;await put('lotes',t.dataset.lid,{...l,aportes:{...(l.aportes||{}),[t.dataset.ap]:t.value===''?'':num(t.value)}})});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-pgadd]');if(a){const l=S.lotes[a.dataset.pgadd],mo=num($('#pgM').value);if(!l||!mo){toast('Escribe el monto');return}if($('#pgDe').value===$('#pgA').value){toast('Elige dos socios distintos');return}
+    await put('lotes',a.dataset.pgadd,{...l,pagosSocios:[...(Array.isArray(l.pagosSocios)?l.pagosSocios:[]),{de:$('#pgDe').value,a:$('#pgA').value,monto:mo,fecha:today()}]});return}
+  const d=e.target.closest('[data-pgdel]');if(d){const l=S.lotes[d.dataset.lid];if(!l||!await askConfirm('¿Quitar este pago entre socios?','Sí, quitar'))return;const pg=[...(l.pagosSocios||[])];pg.splice(+d.dataset.pgdel,1);await put('lotes',d.dataset.lid,{...l,pagosSocios:pg})}});
 
 /* ---------- arranque ---------- */
 const local=loadLocal();if(local)COLS.forEach(c=>S[c]=local[c]||{});
