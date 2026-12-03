@@ -1171,15 +1171,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-dopen]');i
 /* ----- reparto del lote entre socios ----- */
 function reparto(l){
   const so=SOCIOS(),ap=l.aportes||{},pg=Array.isArray(l.pagosSocios)?l.pagosSocios:[],dd=l.deuda||{},dp=l.deudaPagada||{};
-  const C=l.ct,R={};so.forEach(s=>R[s]={puso:num(ap[s]),kept:0,keptN:0,tiene:0,recibio:0,deuda:num(dd[s]),pagado:num(dp[s])});
+  const C=Math.max(num(l.costo),l.ps.reduce((a,p)=>a+p.c.compra,0)),R={};so.forEach(s=>R[s]={puso:num(ap[s]),kept:0,keptN:0,tiene:0,recibio:0,deuda:num(dd[s]),pagado:num(dp[s])});
   pg.forEach(x=>{if(R[x.de])R[x.de].puso+=num(x.monto);if(R[x.a]){R[x.a].puso-=num(x.monto);R[x.a].recibio+=num(x.monto)}});
-  l.ps.forEach(p=>{if(p.kept&&R[p.quien]){R[p.quien].kept+=p.total;R[p.quien].keptN++}if(p.vendido&&R[p.tiene])R[p.tiene].tiene+=p.venta});
+  l.ps.forEach(p=>{if(p.kept&&R[p.quien]){R[p.quien].kept+=p.c.compra;R[p.quien].keptN++}if(p.vendido&&R[p.tiene])R[p.tiene].tiene+=p.venta});
   const keptSin=l.ps.filter(p=>p.kept&&!R[p.quien]),soldSin=l.ps.filter(p=>p.vendido&&!R[p.tiene]);
   const sumAp=so.reduce((a,s)=>a+num(ap[s]),0);
   so.forEach(s=>R[s].neto=R[s].puso-R[s].kept);
   const I=so.reduce((a,s)=>a+R[s].neto,0);
-  const sold=l.ps.filter(p=>p.vendido),V=sold.reduce((a,p)=>a+p.venta,0),cSold=sold.reduce((a,p)=>a+p.total,0);
-  const av=l.ps.filter(p=>p.avail),cAv=av.reduce((a,p)=>a+p.total,0),eAv=av.reduce((a,p)=>a+num(p.valorRef),0);
+  const sold=l.ps.filter(p=>p.vendido),V=sold.reduce((a,p)=>a+p.venta,0),cSold=sold.reduce((a,p)=>a+p.c.compra,0);
+  const av=l.ps.filter(p=>p.avail),cAv=av.reduce((a,p)=>a+p.c.compra,0),eAv=av.reduce((a,p)=>a+num(p.valorRef),0);
   const gan=V-cSold,ganEsp=gan+eAv-cAv;
   const rec=Math.min(V,Math.max(I,0)),extra=V-rec;
   so.forEach(s=>{const r=R[s];r.toca=(I>0?rec*r.neto/I:0)+extra/so.length;r.ganHoy=r.toca-Math.min(r.toca,Math.max(r.neto,0));r.final=r.neto+ganEsp/so.length;
@@ -1194,17 +1194,18 @@ function repartoHTML(l){const P=reparto(l),so=P.so;if(!so.length)return '';
   const inp=(f,s,v,ph)=>`<input data-lf="${f}" data-key="${esc(s)}" data-lid="${lid}" inputmode="decimal" value="${v??''}" placeholder="${ph||'0'}">`;
   return `<div class="card rcard" style="margin:0 0 16px"><div class="sec"><h3>Reparto entre socios · ${esc(l.nombre)}</h3></div>
   <p class="sub">Cuánto puso cada quien, lo que se quedó cada uno y cuánto dinero le toca a cada quien. La ganancia siempre es mitad y mitad.</p>
+  <p class="note">Aquí solo cuenta el <b>costo de compra del lote: ${esc(m(P.C,1))}</b>. El flete, la comisión, la publicidad y los demás gastos extra${l.ct-P.C>1?' ('+esc(m(l.ct-P.C,1))+')':''} no entran en este reparto.</p>
   <h4 class="h4">1. Lo que puso cada quien en la compra</h4>
   <div class="fields rep">${so.map(s=>`<label>${esc(s)} puso${inp('aportes',s,l.aportes?.[s])}</label>`).join('')}</div>
-  ${P.sumAp&&Math.abs(P.sumAp-P.C)>1?`<p class="note">Entre los dos pusieron ${esc(m(P.sumAp,1))} y el lote cuesta ${esc(m(P.C,1))} en el sistema (diferencia ${esc(m(P.sumAp-P.C,1))}).</p>`:''}
+  ${P.sumAp&&Math.abs(P.sumAp-P.C)>1?`<p class="note">Entre los dos pusieron ${esc(m(P.sumAp,1))} y la compra del lote es de ${esc(m(P.C,1))} (diferencia ${esc(m(P.sumAp-P.C,1))}).</p>`:''}
   <h4 class="h4">2. Si alguien pagó con tarjeta o crédito</h4>
   <div class="fields rep">${so.map(s=>`<label>${esc(s)} pagó con tarjeta${inp('deuda',s,l.deuda?.[s])}</label><label>${esc(s)} ya abonó a la tarjeta${inp('deudaPagada',s,l.deudaPagada?.[s])}</label>`).join('')}</div>
   <h4 class="h4">3. Pagos entre ustedes por este lote</h4>
   ${P.pg.map((x,i)=>`<div class="pgrow"><span>${esc(x.de)} le pagó a ${esc(x.a)} <b>${esc(m(num(x.monto),1))}</b></span><button type="button" data-pgdel="${i}" data-lid="${lid}" aria-label="Quitar">✕</button></div>`).join('')}
   <div class="pgadd"><select data-pgde="${lid}">${so.map(s=>`<option>${esc(s)}</option>`).join('')}</select><span>le pagó a</span><select data-pga="${lid}">${so.slice().reverse().map(s=>`<option>${esc(s)}</option>`).join('')}</select><input data-pgm="${lid}" inputmode="decimal" placeholder="Monto"><button type="button" data-pgadd="${lid}">Agregar</button></div>
   <h4 class="h4">4. Lo que se quedó cada uno</h4>
-  ${l.ps.filter(p=>p.kept).map(p=>`<div class="pgrow"><span>${esc(p.nombre)} · <b>${esc(m(p.total,1))}</b></span><select data-kq="${esc(p.id)}" style="width:auto;min-height:36px">${sOpts('¿Quién?').map(([k,t])=>`<option value="${esc(k)}" ${p.quien===k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`).join('')||'<p class="note">Nada todavía.</p>'}
-  <div class="pgadd"><input data-kn="${lid}" placeholder="Producto (ej. Estufa Mabe)" style="flex:2 1 160px"><input data-kc="${lid}" inputmode="decimal" placeholder="Costo"><select data-kw="${lid}">${so.map(s=>`<option>${esc(s)}</option>`).join('')}</select><button type="button" data-kadd="${lid}">+ Agregar</button></div>
+  ${l.ps.filter(p=>p.kept).map(p=>`<div class="pgrow"><span>${esc(p.nombre)} · <b>${esc(m(p.c.compra,1))}</b></span><select data-kq="${esc(p.id)}" style="width:auto;min-height:36px">${sOpts('¿Quién?').map(([k,t])=>`<option value="${esc(k)}" ${p.quien===k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`).join('')||'<p class="note">Nada todavía.</p>'}
+  <div class="pgadd"><input data-kn="${lid}" placeholder="Producto (ej. Estufa Mabe)" style="flex:2 1 160px"><input data-kc="${lid}" inputmode="decimal" placeholder="Costo de compra"><select data-kw="${lid}">${so.map(s=>`<option>${esc(s)}</option>`).join('')}</select><button type="button" data-kadd="${lid}">+ Agregar</button></div>
   ${P.soldSin.length?`<div class="pgadd" style="margin-top:12px"><span class="neg">${P.soldSin.length} venta(s) no dicen quién tiene el dinero.</span>${so.map(s=>`<button type="button" data-allt="${esc(s)}" data-lid="${lid}">Lo tiene ${esc(s)}</button>`).join('')}</div>`:''}
   ${P.keptSin.length?`<p class="note neg">${P.keptSin.length} producto(s) que se quedaron no dicen quién: elige arriba.</p>`:''}
   ${P.sumAp?`<h4 class="h4">Resultado</h4>
